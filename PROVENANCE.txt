@@ -1,7 +1,9 @@
 Miyabi Ryoku bar style
 
 Forked from Karuma 1.3.0 on 2026-12-20 and renamed from "Karuma Apps" on 2026-12-23.
-The notes below are Karuma's own.
+The pictures were retaken with Miyabi on 2026-12-23. The notes below are
+Karuma's own; the capture.json they mention described Karuma's pictures and was
+removed with them.
 
 ----
 
