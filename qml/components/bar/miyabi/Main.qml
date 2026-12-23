@@ -173,14 +173,18 @@ Item {
         return null;
     }
 
+    // Sites like X send a whole post as the title, paragraphs and all; more than
+    // one line pushes the text out of the bar and leaves only the progress line.
+    function oneLine(text) { return String(text || "").replace(/\s+/g, " ").trim(); }
+
     readonly property string mediaTitle: activePlayer
-        ? String(activePlayer.trackTitle || activePlayer.identity || L.t("Now playing")) : L.t("Nothing playing")
+        ? (oneLine(activePlayer.trackTitle) || oneLine(activePlayer.identity) || L.t("Now playing")) : L.t("Nothing playing")
     readonly property string mediaArtist: {
         if (!activePlayer) return "MPRIS · idle";
         const a = activePlayer.trackArtists;
-        if (a && typeof a.join === "function" && a.length > 0) return a.join(", ");
-        if (a && String(a).length > 0) return String(a);
-        return String(activePlayer.trackArtist || activePlayer.identity || "Media player");
+        if (a && typeof a.join === "function" && a.length > 0) return oneLine(a.join(", "));
+        if (a && String(a).length > 0) return oneLine(a);
+        return oneLine(activePlayer.trackArtist || activePlayer.identity || "Media player");
     }
 
     readonly property var mediaInfo: {
