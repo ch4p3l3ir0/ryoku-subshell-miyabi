@@ -118,8 +118,10 @@ Flickable {
                     pal: page.pal
                     k: page.k
                     color: card.modelData.low ? page.pal.urgent : page.pal.inkMuted
-                    text: (card.modelData.state
-                        + (card.modelData.via ? " · " + card.modelData.via : "")).toUpperCase()
+                    // the time left once it is known, else how it is connected
+                    readonly property string tail: card.modelData.hoursLeft !== null
+                        ? "~" + Math.max(1, Math.round(card.modelData.hoursLeft)) + " " + L.t("h left") : card.modelData.via
+                    text: (card.modelData.state + (tail ? " · " + tail : "")).toUpperCase()
                 }
 
                 Rectangle {

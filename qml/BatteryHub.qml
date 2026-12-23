@@ -3,6 +3,7 @@ import Quickshell
 import Quickshell.Io
 import shell.services as Shell
 import "Lang.js" as L
+import "BatteryEstimate.js" as Estimate
 
 /*
  * Wireless device batteries (Miyabi), with BatteryHub (wireless-battery)
@@ -70,6 +71,7 @@ Item {
             icon: hub.icons[extra.kind] || "devices_other",
             via: L.t(extra.via || ""),
             low: low,
+            hoursLeft: d.charging || d.full ? null : Estimate.hoursLeft(hub.history, extra.key, d.percent),
             state: state
         });
     })
@@ -83,11 +85,22 @@ Item {
             onStreamFinished: {
                 try {
                     const next = {};
-                    for (const d of JSON.parse(text)) next[d.name] = { kind: d.kind, via: d.via };
+                    for (const d of JSON.parse(text)) next[d.name] = { key: d.key, kind: d.kind, via: d.via };
                     hub.info = next;
                 } catch (e) { /* devices keep the generic glyph */ }
             }
         }
+    }
+
+    // The app's own record of past readings, for the time left.
+    property string history: ""
+    FileView {
+        id: historyFile
+        path: (Quickshell.env("XDG_DATA_HOME") || (Quickshell.env("HOME") + "/.local/share")) + "/wireless-battery/battery_history.tsv"
+        watchChanges: true
+        printErrors: false
+        onFileChanged: reload()
+        onLoaded: hub.history = historyFile.text()
     }
 
     // Asks the running app for fresh readings; the tooltip then updates.
