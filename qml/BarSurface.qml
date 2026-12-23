@@ -47,7 +47,7 @@ Item {
     property var volume: null
     property var network: null
     property var bluetooth: null
-    // BatteryHub.qml: wireless device batteries.
+    // DeviceBatteries.qml: wireless device batteries.
     property var batteries: null
     property var battery: null
     property var brightness: null

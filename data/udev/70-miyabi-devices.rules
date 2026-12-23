@@ -1,0 +1,3 @@
+# Lets the person at the desktop read the battery of an Attack Shark X11 (Xenta
+# 1d57:fa60 receiver). HeadsetControl's package brings its own headset rules.
+KERNEL=="hidraw*", SUBSYSTEM=="hidraw", ATTRS{idVendor}=="1d57", ATTRS{idProduct}=="fa60", TAG+="uaccess"

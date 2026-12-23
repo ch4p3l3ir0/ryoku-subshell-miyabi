@@ -81,7 +81,7 @@ Item {
     }
 
     function itemSource(item) {
-        if (!item) return "";
+        if (!item || tray.isBattery(item)) return "";
         if (tray.isBitmap(item)) {
             const own = tray.qsIcon(item);
             if (own) return own;
@@ -91,21 +91,21 @@ Item {
         return Quickshell.iconPath(item.iconName || "application-x-executable-symbolic", true);
     }
 
-    // Miyabi: BatteryHub's item is drawn as readings on a horizontal bar
-    // (BatteryHub.qml), and a click opens Miyabi's own Devices sheet.
+    // Miyabi: one more item, which no app owns, holds the wireless devices'
+    // readings (DeviceBatteries.qml); a click opens Miyabi's Devices sheet.
     property var batteries: null
     signal devicesRequested()
     // The daemon lists items in the order their apps started; the batteries
     // always come last, right of the app icons, whatever opens or closes.
     readonly property var ordered: {
-        const all = Shell.Tray.items;
-        // BatteryHub does not stop a second copy of itself, and each copy adds
-        // an item with the same readings: only the first one is drawn.
-        const battery = all.filter(it => tray.isBattery(it)).slice(0, 1);
+        const battery = tray.hasBatteries ? [tray.batteryItem] : [];
         if (Shell.Toggles.gameMode) return battery;
-        return all.filter(it => !tray.isBattery(it)).concat(battery);
+        // BatteryHub, if someone runs it too, would only repeat the readings.
+        return Shell.Tray.items.filter(it => it && it.id !== "wireless-battery").concat(battery);
     }
-    function isBattery(item) { return !!(tray.batteries && item && item.id === tray.batteries.itemId) }
+    readonly property bool hasBatteries: !!tray.batteries && tray.batteries.devices.length > 0
+    readonly property var batteryItem: ({ id: "miyabi-batteries", title: "\u96FB" })
+    function isBattery(item) { return !!item && item.id === tray.batteryItem.id }
 
     // The drawer is as long as its icons while open, and zero while closed.
     readonly property real drawerFull: vertical ? strip.implicitHeight : strip.implicitWidth
@@ -199,6 +199,8 @@ Item {
                                 required property var modelData
                                 readonly property color tint: modelData.low ? tray.pal.urgent : tray.pal.ink
                                 spacing: tray.px(6)
+                                // asleep: the figure is the last known one
+                                opacity: modelData.asleep ? 0.55 : 1
                                 // Same voice as the Status readings: muted kanji, then the figure.
                                 Text {
                                     anchors.baseline: level.baseline
@@ -268,7 +270,7 @@ Item {
                         visible: !slot.figures && !glyph.visible
                         text: slot.label.length > 0 ? slot.label.charAt(0).toUpperCase() : "\u30FB"
                         color: tray.pal.inkMuted
-                        font.family: tray.pal.text
+                        font.family: tray.isBattery(slot.modelData) ? tray.pal.jp : tray.pal.text
                         font.pixelSize: tray.px(12)
                     }
 
@@ -293,7 +295,7 @@ Item {
                             else Shell.Tray.activate(it.service, gx, gy);
                         }
                         onWheel: wheel => {
-                            if (slot.modelData)
+                            if (slot.modelData && !tray.isBattery(slot.modelData))
                                 Shell.Tray.scroll(slot.modelData.service, wheel.angleDelta.y, "vertical");
                         }
                     }

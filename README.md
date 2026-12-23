@@ -8,8 +8,7 @@ A personal paper-and-ink bar for Ryoku on niri. The name means refined elegance.
 
 - App icons on each workspace, in the order of niri's columns.
 - The clock on the exact middle of the screen, the weather beside it.
-- Batteries of wireless devices as kanji and a percentage, read from BatteryHub
-  (`wireless-battery`), which is needed for that part only.
+- Batteries of wireless devices as kanji and a percentage, with no other app running.
 - A tray that is always open; left and right click both open an app's menu.
 - Sheets that open at the button you click.
 
@@ -21,9 +20,7 @@ A personal paper-and-ink bar for Ryoku on niri. The name means refined elegance.
 
 ## Install
 
-You need [Ryoku](https://github.com/Ryoku-dev) on **niri**. Device batteries also need
-[BatteryHub](https://github.com/krisgfx9/Wireless-Device-Battery-Monitor) at
-`~/.local/bin/wireless-battery`; without it that part just stays hidden.
+You need [Ryoku](https://github.com/Ryoku-dev) on **niri**.
 
 ```sh
 git clone https://github.com/ch4p3l3ir0/ryoku-subshell-miyabi
@@ -34,6 +31,21 @@ ryoku-shell barstyle miyabi
 
 To go back, pick another bar in Ryoku Settings > Desktop > Bar.
 
+## Device batteries
+
+| Devices | What they need |
+|---|---|
+| Everything UPower knows: most Bluetooth devices, Logitech, many gamepads | nothing |
+| Headsets supported by [HeadsetControl](https://github.com/Sapd/HeadsetControl) | `sudo pacman -S headsetcontrol`, then plug the receiver in again |
+| Attack Shark X11 (receiver `1d57:fa60`) | the access rule below |
+
+```sh
+sudo install -m644 data/udev/70-miyabi-devices.rules /etc/udev/rules.d/
+sudo udevadm control --reload && sudo udevadm trigger
+```
+
+With none of these devices, that part of the bar stays hidden.
+
 ## Pictures
 
 | Devices | Calendar | Settings |
@@ -43,6 +55,10 @@ To go back, pick another bar in Ryoku Settings > Desktop > Bar.
 The wallpaper in the pictures belongs to its artist and is not part of this project.
 
 ## Credits
+
+The X11's battery report was documented by
+[attack-shark-x11-driver](https://github.com/HarukaYamamoto0/attack-shark-x11-driver) and
+[BatteryHub](https://github.com/krisgfx9/Wireless-Device-Battery-Monitor).
 
 Miyabi is based on Karuma by feelyourwarmth, MIT licensed (see `LICENSE` and
 `PROVENANCE.txt`). The bundled fonts keep their own OFL licences in `qml/assets/fonts/`.

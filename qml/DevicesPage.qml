@@ -5,7 +5,7 @@ import QtQuick
 import "Lang.js" as L
 
 // The Devices sheet 電: one raised card per wireless device, with its icon,
-// name, state, level and a hairline fill. Data comes from BatteryHub.qml.
+// name, state, level and a hairline fill. Data comes from DeviceBatteries.qml.
 Flickable {
     id: page
 

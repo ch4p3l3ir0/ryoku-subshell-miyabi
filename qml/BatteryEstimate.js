@@ -1,10 +1,5 @@
-// Hours a wireless device has left, from BatteryHub's own history file
-// (time, key, percent, charging; the key is written as UTF-32 in hex).
-function decodeKey(hex) {
-    var out = "";
-    for (var i = 0; i + 8 <= hex.length; i += 8) out += String.fromCodePoint(parseInt(hex.slice(i, i + 8), 16));
-    return out;
-}
+// Hours a wireless device has left, from the history devices.py keeps
+// (time, key, percent, charging).
 
 // Uses the discharge the device is in now, back to its last charge. Pauses of
 // over an hour (switched off, PC asleep) do not count as use. Too little to go
@@ -15,7 +10,7 @@ function hoursLeft(history, key, percent) {
     var lines = String(history || "").split("\n");
     for (var i = 0; i < lines.length; ++i) {
         var f = lines[i].split("\t");
-        if (f.length >= 4 && decodeKey(f[1]) === key) rows.push({ at: Number(f[0]), pct: Number(f[2]), charging: f[3].trim() !== "0" });
+        if (f.length >= 4 && f[1] === key) rows.push({ at: Number(f[0]), pct: Number(f[2]), charging: f[3].trim() !== "0" });
     }
     var last = rows.length - 1;
     if (last < 1 || rows[last].charging) return null;
@@ -29,4 +24,4 @@ function hoursLeft(history, key, percent) {
     if (drop < 3 || used < 3600) return null;
     return percent / (drop / (used / 3600));
 }
-if (typeof module !== "undefined" && module.exports) module.exports = { decodeKey: decodeKey, hoursLeft: hoursLeft };
+if (typeof module !== "undefined" && module.exports) module.exports = { hoursLeft: hoursLeft };

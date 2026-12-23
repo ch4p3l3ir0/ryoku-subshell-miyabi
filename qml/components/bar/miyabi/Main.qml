@@ -302,9 +302,9 @@ Item {
     }
 
     // Miyabi: wireless device batteries and their sheet.
-    BatteryHub { id: batteryHub }
+    DeviceBatteries { id: deviceBatteries }
     function openDevices(screenName) {
-        batteryHub.refresh();
+        deviceBatteries.refresh();
         root.toggleSheet("devices", screenName);
     }
 
@@ -1101,7 +1101,7 @@ Item {
                             power: { glyph: "電", title: L.t("Power"), sub: L.t("BATTERY"), h: 268 },
                             // header, paddings and up to six device cards (DevicesPage.qml)
                             devices: { glyph: "電", title: L.t("Devices"), sub: L.t("WIRELESS BATTERY"),
-                                h: 80 + Math.max(1, Math.min(6, batteryHub.devices.length)) * 66 },
+                                h: 80 + Math.max(1, Math.min(6, deviceBatteries.devices.length)) * 66 },
                             weather: { glyph: "天",
                                 title: Shell.Weather.city || L.t("Weather"), sub: L.t("WEATHER"), h: 360 },
                             media: { glyph: "楽", title: L.t("Now playing"), sub: L.t("MEDIA"), h: 580 },
@@ -1341,7 +1341,7 @@ Item {
                                 now: root.now; spaces: panel.workspaceRows; activeWorkspace: panel.activeWorkspace
                                 appClass: root.focusedClass; windowTitle: root.focusedRawTitle; home: Quickshell.env("HOME") || ""
                                 media: root.mediaInfo; volume: root.volumeInfo; network: root.netInfo; bluetooth: root.btInfo
-                                battery: root.batteryInfo; batteries: batteryHub; brightness: root.brightnessInfo; notifications: root.notifList
+                                battery: root.batteryInfo; batteries: deviceBatteries; brightness: root.brightnessInfo; notifications: root.notifList
                                 indicators: root.indicatorList; quickOpen: panel.sheetOpen && panel.quickKey
                                 pluginHost: miyabiPlugins; screenName: panel.modelData ? panel.modelData.name : ""
                                 activePluginPanelId: root.sheet === "plugin" && root.sheetScreen === screenName ? root.pluginPanelId : ""
@@ -1377,7 +1377,7 @@ Item {
                                 now: root.now; spaces: panel.workspaceRows; activeWorkspace: panel.activeWorkspace
                                 appClass: root.focusedClass; windowTitle: root.focusedRawTitle; home: Quickshell.env("HOME") || ""
                                 media: root.mediaInfo; volume: root.volumeInfo; network: root.netInfo; bluetooth: root.btInfo
-                                battery: root.batteryInfo; batteries: batteryHub; brightness: root.brightnessInfo; notifications: root.notifList
+                                battery: root.batteryInfo; batteries: deviceBatteries; brightness: root.brightnessInfo; notifications: root.notifList
                                 indicators: root.indicatorList; quickOpen: panel.sheetOpen && panel.quickKey
                                 pluginHost: miyabiPlugins; screenName: panel.modelData ? panel.modelData.name : ""
                                 activePluginPanelId: root.sheet === "plugin" && root.sheetScreen === screenName ? root.pluginPanelId : ""
@@ -1532,7 +1532,7 @@ Item {
                             DevicesPage {
                                 pal: hp
                                 k: panel.uiScale
-                                devices: batteryHub.devices
+                                devices: deviceBatteries.devices
                             }
                         }
 

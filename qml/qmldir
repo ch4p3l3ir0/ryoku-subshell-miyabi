@@ -19,7 +19,7 @@ MiyabiTray MiyabiTray.qml
 MiyabiTrayMenu MiyabiTrayMenu.qml
 RailSurface RailSurface.qml
 MiyabiProfiles MiyabiProfiles.qml
-BatteryHub BatteryHub.qml
+DeviceBatteries DeviceBatteries.qml
 DevicesPage DevicesPage.qml
 WeatherPage WeatherPage.qml
 QuickVitals QuickVitals.qml
