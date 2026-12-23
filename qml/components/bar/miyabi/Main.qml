@@ -1637,6 +1637,20 @@ Item {
                                     }
                                     }
                                 }
+                                Style.StyleRect {
+                                    width: parent.width
+                                    height: soundApps.implicitHeight + 20 * panel.uiScale
+                                    radius: hp.radiusM * panel.uiScale
+                                    color: hp.raised
+                                    border.width: 1
+                                    border.color: hp.lineSoft
+                                    AppVolumes {
+                                        id: soundApps
+                                        anchors { left: parent.left; right: parent.right; top: parent.top; margins: 10 * panel.uiScale }
+                                        pal: hp
+                                        k: panel.uiScale
+                                    }
+                                }
                             }
                         }
 

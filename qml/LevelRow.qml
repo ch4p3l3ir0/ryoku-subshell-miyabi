@@ -15,6 +15,8 @@ Item {
     property string glyph: ""
     // A Material Symbols name, drawn instead of the kanji when set.
     property string icon: ""
+    // An app's own icon; it wins over `icon` once loaded, except while muted.
+    property string image: ""
     property real level: 0
     property string readout: ""
     property bool urgent: false
@@ -69,11 +71,22 @@ Item {
         }
         Style.MaterialIcon {
             anchors.centerIn: parent
-            visible: lv.icon.length > 0
+            visible: lv.icon.length > 0 && !own.visible
             text: lv.icon
             fill: 1
             color: lv.urgent ? lv.pal.urgent : lv.pal.ink
             font.pixelSize: lv.px(18)
+        }
+        Image {
+            id: own
+            anchors.centerIn: parent
+            width: lv.px(18)
+            height: width
+            source: lv.image
+            sourceSize: Qt.size(width * 2, height * 2)
+            fillMode: Image.PreserveAspectFit
+            mipmap: true
+            visible: status === Image.Ready && !lv.urgent
         }
         MouseArea {
             id: gArea
