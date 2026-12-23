@@ -1,0 +1,46 @@
+id = "miyabi"
+name = "Miyabi"
+version = "1.0.0"
+summary = "Paper and ink, with weather, wireless batteries and panels that open where you click"
+description = "A personal Ryoku bar for niri, based on Karuma by feelyourwarmth: app icons on each workspace, a centred clock with the weather beside it, wireless device batteries in kanji, an always open tray and sheets that open at the button you click."
+license = "MIT"
+authors = ["ch4p3l3ir0", "feelyourwarmth"]
+tags = ["bar", "paper-and-ink", "configurable", "rail", "workspaces", "media"]
+origin = "ryoku-original"
+accent = "#c74637"
+surface = "#1c1713"
+preview = "preview.webp"
+official = false
+screenshots = ["screenshots/bar.webp", "screenshots/quick.webp", "screenshots/settings.webp"]
+
+# Miyabi reads niri's event stream for the column order of each
+# workspace's app icons (Main.qml), so this fork runs on niri only.
+[requires]
+windowManager = "niri"
+
+
+[shell]
+standaloneBar = true
+barScreenshots = ["screenshots/bar.webp", "screenshots/quick.webp", "screenshots/settings.webp"]
+entry = "qml/components/bar/miyabi/Main.qml"
+frameHost = "each"
+owns = ["recording"]
+modules = []
+
+[shell.settings]
+ipc = "miyabi"
+call = "openSettings"
+args = []
+
+# The quick settings sheet (sidebar, miyabi-quick) is found from its folder
+# under qml/components/.
+
+[[provides.settings]]
+id = "miyabi-settings"
+name = "Miyabi"
+file = "data/settings/miyabi-settings.json"
+
+[[provides.preset]]
+id = "miyabi-default"
+name = "Miyabi"
+file = "data/presets/miyabi-default.json"

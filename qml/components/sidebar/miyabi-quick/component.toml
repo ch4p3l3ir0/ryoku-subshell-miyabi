@@ -1,0 +1,4 @@
+#:schema ../../../../../../schema/component.schema.json
+name = "Miyabi Quick Settings"
+description = "Miyabi's paper quick settings sheet: volume and brightness levels, Wi-Fi, Bluetooth, microphone and stay-awake tiles, showing the controls switched on in Miyabi's hub."
+screenshots = ["screenshots/quick.webp"]
