@@ -21,8 +21,11 @@ A personal paper-and-ink bar for Ryoku on niri. The name means refined elegance.
 - A tray that is always open; left and right click both open an app's menu.
 - Sheets that open at the button you click.
 - The sound sheet switches outputs, sends each app to its own, turns the equalizer on, and shows the
-  microphone's level, who is using it, and a test that records three seconds and plays them back. White, pink and brown noise
-  or waves play on with the sheet closed (`ryoku-shell ipc call miyabi noise brown`, `noise off`).
+  microphone's level, who is using it, and a test that records three seconds and plays them back. Rain, storm, stream, waves,
+  fireplace, wind, birds and night play alone or together, with the sheet closed too
+  (`ryoku-shell ipc call miyabi ambience rain`, `ambience off`). The recordings come from
+  [Blanket](https://github.com/rafaelmardojai/blanket); authors and licences in
+  [LICENSES.md](qml/assets/ambience/LICENSES.md).
 - The network sheet shows traffic, whether a bad call is your home's fault or the provider's (it pings
   the router and 1.1.1.1 while open), the DNS in use with others to pick, and a held button to reconnect.
 

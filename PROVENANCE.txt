@@ -38,3 +38,6 @@ style.json is left as it was.
 (shell.services Recorder) and its click starts or stops a capture through it,
 instead of running and pgrep-ing gpu-screen-recorder. The bar draws the
 recording state itself, so it owns `recording` and Ryoku's island stays closed.
+
+2026-12-23 ambience: the recordings in qml/assets/ambience come from Blanket,
+commit 88127f234de8471d5593dc482e2f2fddf1981045, changed as LICENSES.md there says.

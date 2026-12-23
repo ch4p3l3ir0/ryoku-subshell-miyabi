@@ -18,8 +18,8 @@ Column {
     // The output, as the bar has it.
     property real level: 0
     property bool muted: false
-    // The noise player of the bar (MiyabiNoise).
-    property var noise: null
+    // The sounds the bar plays (MiyabiAmbience).
+    property var ambience: null
     signal levelSet(real level)
     signal muteToggled()
 
@@ -349,53 +349,84 @@ Column {
         }
     }
 
-    // Steady noise; it goes on after the sheet closes, until its button is pressed again.
+    // Sounds to work or sleep to; they go on after the sheet closes.
     Card {
-        visible: page.noise !== null
-        Eyebrow { width: parent.width; pal: page.pal; k: page.k; text: L.t("NOISE") }
-        Row {
-            id: noises
+        visible: page.ambience !== null
+        Item {
             width: parent.width
-            spacing: page.px(6)
-            Repeater {
-                model: [
-                    { kind: "white", icon: "grain", label: L.t("White") },
-                    { kind: "pink", icon: "rainy", label: L.t("Pink") },
-                    { kind: "brown", icon: "airwave", label: L.t("Brown") },
-                    { kind: "waves", icon: "waves", label: L.t("Waves") }
-                ]
-                Tile {
-                    required property var modelData
-                    width: Math.floor((noises.width - 3 * noises.spacing) / 4)
-                    on: page.noise !== null && page.noise.kind === modelData.kind
-                    icon: modelData.icon
-                    label: modelData.label
-                    onUsed: page.noise.toggle(modelData.kind)
+            height: around.implicitHeight
+            Eyebrow { id: around; anchors.left: parent.left; pal: page.pal; k: page.k; text: L.t("AMBIENCE") }
+            Eyebrow {
+                anchors.right: parent.right
+                visible: page.sounds.length > 1
+                pal: page.pal; k: page.k
+                text: L.t("STOP ALL")
+                color: stopArea.containsMouse ? page.pal.ink : page.pal.inkMuted
+                MouseArea {
+                    id: stopArea
+                    anchors { fill: parent; margins: -page.px(6) }
+                    hoverEnabled: true
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: page.ambience.stop()
                 }
             }
         }
-        LevelRow {
-            readonly property var stream: page.noise ? page.noise.stream : null
-            visible: stream !== null && !!stream.audio
-            pal: page.pal
-            k: page.k
-            arrowRoom: true
-            icon: "stop"
-            glyphIsButton: true
-            level: stream && stream.audio ? Math.max(0, Math.min(1, stream.audio.volume)) : 0
-            readout: Math.round(level * 100) + "%"
-            onMoved: v => Shell.Audio.setNodeVolume(stream, v)
-            onGlyphClicked: page.noise.play("")
+        Grid {
+            id: scenes
+            width: parent.width
+            columns: 4
+            spacing: page.px(6)
+            Repeater {
+                model: page.ambience ? page.ambience.kinds : []
+                Tile {
+                    required property string modelData
+                    width: Math.floor((scenes.width - 3 * scenes.spacing) / 4)
+                    on: page.sounds.indexOf(modelData) >= 0
+                    icon: page.scene[modelData].icon
+                    label: page.scene[modelData].label
+                    onUsed: page.ambience.toggle(modelData)
+                }
+            }
+        }
+        // A level for each one that plays.
+        Repeater {
+            model: page.sounds
+            LevelRow {
+                required property string modelData
+                readonly property var stream: page.ambience.streamOf(modelData)
+                visible: stream !== null && !!stream.audio
+                height: page.px(34)
+                pal: page.pal
+                k: page.k
+                arrowRoom: true
+                icon: page.scene[modelData].icon
+                glyphIsButton: true
+                level: stream && stream.audio ? Math.max(0, Math.min(1, stream.audio.volume)) : 0
+                readout: Math.round(level * 100) + "%"
+                onMoved: v => Shell.Audio.setNodeVolume(stream, v)
+                onGlyphClicked: page.ambience.toggle(modelData)
+            }
         }
         Text {
-            visible: page.noise !== null && page.noise.failed
+            visible: page.ambience !== null && page.ambience.failed
             width: parent.width
-            text: L.t("The noise could not be played.")
+            text: L.t("The sound could not be played.")
             color: page.pal.urgent
             font.family: page.pal.text
             font.pixelSize: page.px(12)
         }
     }
+    readonly property var sounds: ambience ? ambience.playing : []
+    readonly property var scene: ({
+        rain: { icon: "rainy", label: L.t("Rain") },
+        storm: { icon: "thunderstorm", label: L.t("Storm") },
+        stream: { icon: "water", label: L.t("Stream") },
+        waves: { icon: "waves", label: L.t("Waves") },
+        fire: { icon: "fireplace", label: L.t("Fireplace") },
+        wind: { icon: "air", label: L.t("Wind") },
+        birds: { icon: "raven", label: L.t("Birds") },
+        night: { icon: "bedtime", label: L.t("Night") }
+    })
 
     Card {
         AppVolumes { pal: page.pal; k: page.k }

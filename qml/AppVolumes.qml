@@ -15,8 +15,8 @@ Column {
     property var routing: null
     readonly property bool canRoute: Shell.Audio.outputs.length > 1
     readonly property var streams: Shell.Audio.streams.filter(Shell.Audio.alive)
-        // the noise has its own card
-        .filter(n => (n.properties || ({}))["application.name"] !== "Miyabi Noise").slice(0, 6)
+        // the ambience has its own card
+        .filter(n => !((n.properties || ({}))["application.name"] || "").toString().startsWith("Miyabi ")).slice(0, 6)
 
     width: parent ? parent.width : 100
     spacing: Math.round(6 * k)

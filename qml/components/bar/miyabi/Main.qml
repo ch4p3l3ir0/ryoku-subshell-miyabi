@@ -114,8 +114,8 @@ Item {
                     function network(): void { root.toggleSheet("network", ""); }
                     // a countdown in minutes; 0 stops it
                     function timer(minutes: int): void { if (minutes > 0) countdown.item.start(minutes, ""); else countdown.item.stop(); }
-                    // white, pink, brown or waves; anything else stops it
-                    function noise(kind: string): void { noise.item.play(kind); }
+                    // starts or stops rain, storm, stream, waves, fire, wind, birds or night; "off" stops them all
+                    function ambience(kind: string): void { if (kind === "off") ambience.item.stop(); else ambience.item.toggle(kind); }
                     // pauses the countdown, or carries on
                     function timerPause(): void { countdown.item.toggle(); }
                     // opens the colour picker, or closes it
@@ -1030,9 +1030,9 @@ Item {
         sourceComponent: Component { MiyabiTimer {} }
     }
     Loader {
-        id: noise
+        id: ambience
         active: root.isPrimary
-        sourceComponent: Component { MiyabiNoise {} }
+        sourceComponent: Component { MiyabiAmbience {} }
     }
 
     // Started by quick settings, or by a key through the IPC.
@@ -1677,7 +1677,7 @@ Item {
                                 muted: root.muted
                                 onLevelSet: (v) => root.setVolume(v)
                                 onMuteToggled: root.toggleMute()
-                                noise: noise.item
+                                ambience: ambience.item
                             }
                         }
 
