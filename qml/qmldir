@@ -38,3 +38,4 @@ WallpaperInk WallpaperInk.qml
 Veil Veil.qml
 ColourPicker ColourPicker.qml
 RecordBar RecordBar.qml
+RecordMark RecordMark.qml

@@ -58,6 +58,8 @@ Item {
     // The countdown (MiyabiTimer), shown beside the time while it runs.
     property var timer: null
     readonly property bool counting: timer !== null && timer.running
+    // A recording is running: shown beside the time.
+    property bool recording: false
     // True while the quick settings menu is open on this output (the 設 button stays inked).
     property bool quickOpen: false
     // Native Ryoku plugin discovery object, owned once by Scene.qml.
@@ -139,7 +141,7 @@ Item {
     // the bar's middle, and its neighbours (weather) hang off either side.
     property Item clockCell: null
     readonly property real centerSpreadX: Math.max(0, clockCell && clockCell.parent === center && clockCell.width > 0
-        ? Math.round(width / 2 - clockCell.x - clockCell.width / 2)
+        ? Math.round(width / 2 - clockCell.x - (clockCell.width - clockCell.extra) / 2)
         : (width - center.implicitWidth) / 2)
     readonly property real rightSpreadX: Math.max(0, width - right.implicitWidth - (px(10) + inset))
     readonly property int labelPx: Math.max(8, Math.round(px(10) * pal.textScale))
@@ -451,6 +453,9 @@ Item {
         readonly property int pad: root.stylePad(moduleId) + root.px(options.padding)
         readonly property bool occupied: loader.sourceComponent !== null
         readonly property bool shown: loader.item ? loader.item.shown === true : false
+        // what the clock carries on its right (a countdown, a recording): the time
+        // itself stays on the middle
+        readonly property real extra: loader.item && loader.item.extra !== undefined ? loader.item.extra * moduleScale : 0
         readonly property real scaledWidth: loader.width * moduleScale
         width: shown ? scaledWidth + pad * 2 : 0
         height: root.barHeight
@@ -526,7 +531,7 @@ Item {
         Item {
             id: clockView
             property string moduleId: "clock"
-            readonly property bool shown: root.pal.showTime || root.pal.showDate || root.counting
+            readonly property bool shown: root.pal.showTime || root.pal.showDate || root.counting || root.recording
             readonly property string timeText: Qt.formatTime(root.now, root.pal.hours === "24h" ? "HH:mm" : "h:mm AP")
             readonly property int colon: timeText.indexOf(":")
             readonly property string markup: colon < 0 ? timeText
@@ -537,6 +542,7 @@ Item {
             readonly property string dateBottom: dateParts.bottom.length
                 ? Qt.formatDate(root.now, dateParts.bottom).toUpperCase() : ""
 
+            readonly property real extra: (countText.visible ? countText.width : 0) + (onAir.visible ? onAir.width : 0)
             implicitWidth: shown ? clockRow.implicitWidth + root.px(8) : 0
             implicitHeight: root.barHeight
             width: implicitWidth
@@ -595,7 +601,22 @@ Item {
                     }
                 }
 
+                Item {
+                    id: onAir
+                    anchors.verticalCenter: parent.verticalCenter
+                    visible: root.recording
+                    width: mark.width + root.px(10)
+                    height: mark.height
+                    RecordMark {
+                        id: mark
+                        anchors.right: parent.right
+                        pal: root.pal; k: root.k; textPx: root.valuePx
+                        onUsed: how => root.indicatorAction("record", how)
+                    }
+                }
+
                 Text {
+                    id: countText
                     anchors.verticalCenter: parent.verticalCenter
                     visible: root.counting
                     leftPadding: root.px(10)
@@ -656,6 +677,7 @@ Item {
             }
 
             MouseArea {
+                z: -1
                 anchors.fill: parent
                 cursorShape: Qt.PointingHandCursor
                 onClicked: root.clockClicked()

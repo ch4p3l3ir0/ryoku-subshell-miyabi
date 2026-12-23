@@ -38,6 +38,8 @@ Item {
     // The countdown (MiyabiTimer), shown beside the time while it runs.
     property var timer: null
     readonly property bool counting: timer !== null && timer.running
+    // A recording is running: shown beside the time.
+    property bool recording: false
     property bool quickOpen: false
     property var pluginHost: null
     property string screenName: ""
@@ -365,7 +367,7 @@ Item {
         id: cClock
         Item {
             property string moduleId: "clock"
-            readonly property bool shown: root.pal.showTime || root.pal.showDate || root.counting
+            readonly property bool shown: root.pal.showTime || root.pal.showDate || root.counting || root.recording
             implicitHeight: shown ? clockCol.implicitHeight + root.px(6) : 0
             width: parent ? parent.width : root.width
             Column {
@@ -387,6 +389,12 @@ Item {
                     color: root.pal.inkMuted
                     font.family: root.pal.mono
                     font.pixelSize: root.labelPx
+                }
+                RecordMark {
+                    visible: root.recording
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    pal: root.pal; k: root.k; textPx: root.labelPx
+                    onUsed: how => root.indicatorAction("record", how)
                 }
                 Text {
                     visible: root.counting
@@ -438,7 +446,7 @@ Item {
                     }
                 }
             }
-            MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.clockClicked() }
+            MouseArea { z: -1; anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.clockClicked() }
         }
     }
 

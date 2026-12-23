@@ -20,6 +20,9 @@ Item {
     property string area: "screen"
     property int wait: 3
     readonly property var rec: Shell.Recorder
+    // the list of microphones, above the choices
+    property bool mics: false
+    onOpenChanged: mics = false
     readonly property bool counting: rec.countingDown && rec.countdownSec > 1
 
     function px(v) { return Math.round(v * root.k) }
@@ -92,6 +95,7 @@ Item {
             }
             Text {
                 id: word
+                visible: key.label !== ""
                 anchors.horizontalCenter: parent.horizontalCenter
                 text: key.label
                 color: root.pal.inkMuted
@@ -123,13 +127,25 @@ Item {
                 k: root.k
                 padding: 10
                 width: (root.open ? choices.width : counting_.width) + 2 * inner
-                height: root.px(50) + 2 * inner
+                height: root.px(50) + 2 * inner + (micList.visible ? micList.height + root.px(10) : 0)
                 focus: true
                 Keys.onEscapePressed: root.open ? root.open = false : root.rec.cancelCountdown()
                 Keys.onReturnPressed: if (root.open) root.go()
 
+                // Ryoku records the system's own microphone, so this picks that one.
+                AudioDevices {
+                    id: micList
+                    pal: root.pal
+                    k: root.k
+                    input: true
+                    open: root.open && root.mics
+                    width: root.px(320)
+                    x: Math.min(micKeys.x, choices.width - width)
+                }
+
                 Row {
                     id: choices
+                    anchors.bottom: parent.bottom
                     visible: root.open
                     spacing: root.px(6)
                     Key { icon: "desktop_windows"; label: L.t("SCREEN"); on: root.area === "screen"; onUsed: root.area = "screen" }
@@ -140,9 +156,19 @@ Item {
                         icon: on ? "volume_up" : "volume_off"; label: L.t("SOUND"); on: root.rec.optDesktopAudio
                         onUsed: root.rec.optDesktopAudio = !root.rec.optDesktopAudio
                     }
-                    Key {
-                        icon: on ? "mic" : "mic_off"; label: L.t("MIC"); on: root.rec.optMic
-                        onUsed: root.rec.optMic = !root.rec.optMic
+                    Row {
+                        id: micKeys
+                        spacing: root.px(2)
+                        Key {
+                            icon: on ? "mic" : "mic_off"; label: L.t("MIC"); on: root.rec.optMic
+                            onUsed: { root.rec.optMic = !root.rec.optMic; if (!root.rec.optMic) root.mics = false; }
+                        }
+                        Key {
+                            width: root.px(24)
+                            icon: root.mics ? "keyboard_arrow_down" : "keyboard_arrow_up"
+                            // choosing one means wanting it
+                            onUsed: { root.mics = !root.mics; if (root.mics) root.rec.optMic = true; }
+                        }
                     }
                     Key {
                         icon: "arrow_selector_tool"; label: L.t("POINTER"); on: root.rec.recCursor
@@ -177,6 +203,7 @@ Item {
 
                 Row {
                     id: counting_
+                    anchors.bottom: parent.bottom
                     visible: !root.open
                     spacing: root.px(14)
                     Text {

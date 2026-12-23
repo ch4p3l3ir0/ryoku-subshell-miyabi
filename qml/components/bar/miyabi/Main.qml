@@ -225,12 +225,13 @@ Item {
     // ------------------------------------------------------------ indicators
     readonly property var indicatorList: {
         const all = [
+            // beside the time (RecordMark.qml); here only when the clock is not on the bar
             { key: "record", glyph: "写", title: L.t("Recording"), on: root.recording, red: true },
             { key: "awake", glyph: "目", title: L.t("Stay awake"), on: root.keepAwake, red: false },
             { key: "updates", glyph: "新", title: L.t("Updates"), on: Shell.Updates.available, red: false },
             { key: "claude", glyph: "知", title: L.t("Claude usage"), on: root.claudeNear, red: true }
         ];
-        return hp.allIndicators ? all : all.filter(function(i) { return i.on; });
+        return all.filter(i => (i.key !== "record" || !hp.moduleVisible("clock")) && (hp.allIndicators || i.on));
     }
 
     // ------------------------------------------------------------ window
@@ -1384,7 +1385,7 @@ Item {
                             id: horizontalSurface
                             BarSurface {
                                 width: surface.width; height: surface.height
-                                pal: root.barPal; k: panel.k; timer: countdown.item
+                                pal: root.barPal; k: panel.k; timer: countdown.item; recording: root.recording
                                 now: root.now; spaces: panel.workspaceRows; activeWorkspace: panel.activeWorkspace
                                 appClass: root.focusedClass; windowTitle: root.focusedRawTitle; home: Quickshell.env("HOME") || ""
                                 media: root.mediaInfo; volume: root.volumeInfo; network: root.netInfo; bluetooth: root.btInfo
@@ -1409,7 +1410,7 @@ Item {
                                 }
                                 onInboxAction: how => { if (how === "click") root.toggleSheet("notices", panel.modelData.name) }
                                 onIndicatorAction: (key, how) => {
-                                    if (key === "record") root.toggleRecording()
+                                    if (key === "record") { if (how === "right") Shell.Recorder.togglePause(); else root.toggleRecording(); }
                                     else if (key === "awake") root.keepAwake = !root.keepAwake
                                     else if (key === "updates") Quickshell.execDetached(["ryoku-shell", "hub", "open", "updates"])
                                     else if (key === "claude") root.toggleQuick(panel.modelData.name)
@@ -1422,7 +1423,7 @@ Item {
                             id: railSurface
                             RailSurface {
                                 width: surface.width; height: surface.height
-                                pal: root.barPal; k: panel.k; timer: countdown.item
+                                pal: root.barPal; k: panel.k; timer: countdown.item; recording: root.recording
                                 now: root.now; spaces: panel.workspaceRows; activeWorkspace: panel.activeWorkspace
                                 appClass: root.focusedClass; windowTitle: root.focusedRawTitle; home: Quickshell.env("HOME") || ""
                                 media: root.mediaInfo; volume: root.volumeInfo; network: root.netInfo; bluetooth: root.btInfo
@@ -1447,7 +1448,7 @@ Item {
                                 }
                                 onInboxAction: how => { if (how === "click") root.toggleSheet("notices", panel.modelData.name) }
                                 onIndicatorAction: (key, how) => {
-                                    if (key === "record") root.toggleRecording()
+                                    if (key === "record") { if (how === "right") Shell.Recorder.togglePause(); else root.toggleRecording(); }
                                     else if (key === "awake") root.keepAwake = !root.keepAwake
                                     else if (key === "updates") Quickshell.execDetached(["ryoku-shell", "hub", "open", "updates"])
                                     else if (key === "claude") root.toggleQuick(panel.modelData.name)
