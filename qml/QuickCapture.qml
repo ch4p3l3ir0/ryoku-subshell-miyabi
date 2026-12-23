@@ -24,10 +24,10 @@ Row {
         root.done();
         if (id === "shot") Shell.Capture.shoot("region");
         else if (id === "record") {
-            if (Shell.Recorder.countingDown) Shell.Recorder.cancelCountdown();
-            else if (live) Shell.Recorder.stop();
-            // the bar's own choices (RecordBar.qml); under another bar, straight away
-            else Quickshell.execDetached(["sh", "-c", "r=$(ryoku-shell ipc call miyabi record 2>&1) && [ -z \"$r\" ] || exec ryoku-cmd-record start --fullscreen \"$@\"", "sh"].concat(Shell.Recorder.recordArgs()));
+            // the bar's own choices, or the end of a recording (RecordBar.qml);
+            // under another bar, straight away
+            const own = live ? ["stop"] : ["start", "--fullscreen"].concat(Shell.Recorder.recordArgs());
+            Quickshell.execDetached(["sh", "-c", "r=$(ryoku-shell ipc call miyabi record 2>&1) && [ -z \"$r\" ] || exec ryoku-cmd-record \"$@\"", "sh"].concat(own));
         } else if (id === "colour")
             Quickshell.execDetached(["sh", "-c", "sleep 0.35; r=$(ryoku-shell ipc call miyabi pickColour 2>&1) && [ -z \"$r\" ] || exec sh \"$@\"", "sh", root.pickColour, L.t("Colour picker"), L.t("Copied")]);
         else

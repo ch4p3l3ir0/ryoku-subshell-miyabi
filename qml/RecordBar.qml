@@ -25,10 +25,16 @@ Item {
     onOpenChanged: mics = false
     readonly property bool counting: rec.countingDown && rec.countdownSec > 1
 
+    // The desktop is asking which window (record-window.sh); nothing is filmed yet,
+    // and the recorder heeds no milder signal than KILL.
+    readonly property bool choosing: rec.active && rec.target === "choosing" && rec.recorderPid > 0
+    readonly property string windowScript: decodeURIComponent(Qt.resolvedUrl("record-window.sh").toString().replace("file://", ""))
+
     function px(v) { return Math.round(v * root.k) }
     // Recording already: the same call ends it.
     function toggle() {
         if (rec.countingDown) rec.cancelCountdown();
+        else if (root.choosing) Quickshell.execDetached(["kill", "-KILL", String(rec.recorderPid)]);
         else if (rec.active) rec.stop();
         else root.open = !root.open;
     }
@@ -37,6 +43,10 @@ Item {
         if (root.area === "screen") {
             // never less than a second, for this bar to leave the picture
             rec.startAfter(["--fullscreen"].concat(rec.recordArgs()), Math.max(1, root.wait));
+            return;
+        }
+        if (root.area === "window") {
+            Quickshell.execDetached(["bash", root.windowScript].concat(rec.recordArgs(), rec.discordMode ? ["--discord"] : []));
             return;
         }
         // Ryoku's selection waits as long as its screenshots do; lend it this
@@ -180,6 +190,9 @@ Item {
                         onUsed: root.rec.setSetting("fps", root.rec.recFps === 60 ? 30 : 60)
                     }
                     Key {
+                        // a window is chosen first, and filmed at once
+                        enabled: root.area !== "window"
+                        opacity: enabled ? 1 : 0.4
                         figure: root.wait + "s"; label: L.t("WAIT")
                         onUsed: root.wait = ({ 1: 3, 3: 5, 5: 10 })[root.wait] || 1
                     }

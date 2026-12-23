@@ -50,7 +50,7 @@ Item {
     property bool backlightPresent: false
     property int backlightPct: 0
     // Ryoku's recorder holds every capture, wherever it was started.
-    readonly property bool recording: Shell.Recorder.active
+    readonly property bool recording: Shell.Recorder.active && Shell.Recorder.target !== "choosing"
     property bool keepAwake: false
     // Miyabi's configuration hub (MiyabiHub.qml), owned by the primary Scene.
     property bool hubOpen: false
