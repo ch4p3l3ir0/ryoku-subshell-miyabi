@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 
 import shell.barkit as Style
 import QtQuick
+import Quickshell
 import shell.services as Shell
 
 // The speakers or microphones to choose from, under a level row. A click makes
@@ -13,8 +14,22 @@ Column {
     property real k: 1
     property bool input: false
     property bool open: false
+    // An app's stream: the list then says where that app plays, not the system.
+    property var stream: null
 
-    readonly property var current: input ? Shell.Audio.source : Shell.Audio.sink
+    readonly property var current: {
+        const usual = input ? Shell.Audio.source : Shell.Audio.sink;
+        if (!stream) return usual;
+        // Behind the equalizer the link ends in a filter: that is the usual output.
+        const link = Shell.Audio.liveLinks.find(l => l && l.source === stream && l.target && Shell.Audio.isOutput(l.target));
+        return link ? link.target : usual;
+    }
+    function pick(node) {
+        if (!stream) return input ? Shell.Audio.setInput(node) : Shell.Audio.setOutput(node);
+        // PipeWire keeps the choice for that app; the usual output means "follow it" again.
+        const serial = String((stream.properties || ({}))["object.serial"] || "");
+        if (serial.length > 0) Quickshell.execDetached(["pactl", "move-sink-input", serial, node.name]);
+    }
     readonly property var devices: (input ? Shell.Audio.inputs : Shell.Audio.outputs).filter(Shell.Audio.alive)
 
     function px(v) { return Math.round(v * root.k) }
@@ -35,6 +50,13 @@ Column {
         return twins > 1 || short.length === 0 ? full : short;
     }
 
+    // A USB output with a microphone of its own is a headset, whatever it calls itself.
+    function iconOf(node) {
+        const icon = Shell.Audio.nodeIcon(node), usb = String(node && node.name || "").match(/^alsa_output\.(usb-.+)\.[^.]+$/);
+        return icon === "speaker" && usb && Shell.Audio.inputs.filter(Shell.Audio.alive)
+            .some(i => String(i.name).startsWith("alsa_input." + usb[1] + ".")) ? "headphones" : icon;
+    }
+
     width: parent ? parent.width : 100
     visible: open
     spacing: px(2)
@@ -53,7 +75,7 @@ Column {
             MiyabiIcon {
                 id: kind
                 anchors { left: parent.left; leftMargin: root.px(8); verticalCenter: parent.verticalCenter }
-                text: Shell.Audio.nodeIcon(row.modelData)
+                text: root.iconOf(row.modelData)
                 fill: row.on ? 1 : 0
                 color: row.on ? root.pal.ink : root.pal.inkMuted
                 font.pixelSize: root.px(16)
@@ -80,7 +102,7 @@ Column {
                 anchors.fill: parent
                 hoverEnabled: true
                 cursorShape: Qt.PointingHandCursor
-                onClicked: root.input ? Shell.Audio.setInput(row.modelData) : Shell.Audio.setOutput(row.modelData)
+                onClicked: root.pick(row.modelData)
             }
         }
     }

@@ -4,12 +4,16 @@ import QtQuick
 import shell.services as Shell
 import "Lang.js" as L
 
-// One level per app that is playing sound: the music down, the call up.
+// One level per app that is playing sound: the music down, the call up. The
+// arrow sends one app to another output.
 Column {
     id: root
 
     required property var pal
     property real k: 1
+    // The app whose outputs are listed.
+    property var routing: null
+    readonly property bool canRoute: Shell.Audio.outputs.length > 1
     readonly property var streams: Shell.Audio.streams.filter(Shell.Audio.alive).slice(0, 6)
 
     width: parent ? parent.width : 100
@@ -51,6 +55,16 @@ Column {
                 readout: app.off ? L.t("MUTE") : Math.round(level * 100) + "%"
                 onMoved: v => Shell.Audio.setNodeVolume(app.modelData, v)
                 onGlyphClicked: if (app.audio) app.audio.muted = !app.audio.muted
+                arrowRoom: true
+                expandable: root.canRoute
+                expanded: root.routing === app.modelData.id
+                onExpandClicked: root.routing = expanded ? null : app.modelData.id
+            }
+            AudioDevices {
+                pal: root.pal
+                k: root.k
+                stream: app.modelData
+                open: root.canRoute && root.routing === app.modelData.id
             }
         }
     }

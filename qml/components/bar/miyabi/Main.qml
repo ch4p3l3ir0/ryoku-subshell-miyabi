@@ -1151,7 +1151,7 @@ Item {
                         readonly property real stripRight: stripX + surfaceWidth
                         readonly property var sheetMeta: ({
                             menu: { glyph: "雅", title: "Miyabi", sub: L.t("SHELL MENU"), h: 214 },
-                            sound: { glyph: "音", title: L.t("Sound"), sub: L.t("OUTPUT"), h: 270 },
+                            sound: { glyph: "音", title: L.t("Sound"), sub: L.t("AUDIO"), h: 270 },
                             network: { glyph: "網", title: L.t("Network"), sub: L.t("CONNECTION"), h: 240 },
                             power: { glyph: "電", title: L.t("Power"), sub: L.t("BATTERY"), h: 268 },
                             // header, paddings and up to six device cards (DevicesPage.qml)
@@ -1662,82 +1662,14 @@ Item {
 
                         Component {
                             id: soundPage
-                            Column {
-                                id: soundColumn
-                                property bool devicesOpen: false
+                            SoundPage {
                                 width: pageLoader.width
-                                spacing: 14 * panel.uiScale
-                                Row {
-                                    width: parent.width
-                                    Column {
-                                        width: parent.width - muteBtn.width
-                                        spacing: 2 * panel.uiScale
-                                        Eyebrow { width: parent.width; pal: hp; k: panel.uiScale; text: (root.muted ? L.t("MUTED") + " · " : "") + (soundDevices.nameOf(root.sink) || L.t("OUTPUT")).toUpperCase() }
-                                        Text {
-                                            text: root.muted ? L.t("Muted") : Math.round(root.volume * 100) + "%"
-                                            color: root.muted ? hp.urgent : hp.ink
-                                            font.family: hp.display
-                                            font.pixelSize: 38 * panel.uiScale
-                                        }
-                                    }
-                                    ActionButton {
-                                        id: muteBtn
-                                        anchors.verticalCenter: parent.verticalCenter
-                                        pal: hp
-                                        k: panel.uiScale
-                                        primary: root.muted
-                                        icon: root.muted ? "volume_up" : "volume_off"
-                                        text: root.muted ? L.t("UNMUTE") : L.t("MUTE")
-                                        onActivated: root.toggleMute()
-                                    }
-                                }
-                                Style.StyleRect {
-                                    width: parent.width
-                                    height: soundLevels.implicitHeight + 20 * panel.uiScale
-                                    radius: hp.radiusM * panel.uiScale
-                                    color: hp.raised
-                                    border.width: 1
-                                    border.color: hp.lineSoft
-                                    Column {
-                                    id: soundLevels
-                                    anchors { left: parent.left; right: parent.right; top: parent.top; margins: 10 * panel.uiScale }
-                                    spacing: 6 * panel.uiScale
-                                    LevelRow {
-                                        pal: hp
-                                        k: panel.uiScale
-                                        icon: root.muted ? "volume_off" : "volume_up"
-                                        glyphIsButton: true
-                                        level: root.volume
-                                        urgent: root.muted
-                                        readout: root.muted ? L.t("MUTE") : Math.round(root.volume * 100) + "%"
-                                        onMoved: (v) => root.setVolume(v)
-                                        onGlyphClicked: root.toggleMute()
-                                        expandable: true
-                                        expanded: soundColumn.devicesOpen
-                                        onExpandClicked: soundColumn.devicesOpen = !soundColumn.devicesOpen
-                                    }
-                                    AudioDevices {
-                                        id: soundDevices
-                                        pal: hp
-                                        k: panel.uiScale
-                                        open: soundColumn.devicesOpen
-                                    }
-                                    }
-                                }
-                                Style.StyleRect {
-                                    width: parent.width
-                                    height: soundApps.implicitHeight + 20 * panel.uiScale
-                                    radius: hp.radiusM * panel.uiScale
-                                    color: hp.raised
-                                    border.width: 1
-                                    border.color: hp.lineSoft
-                                    AppVolumes {
-                                        id: soundApps
-                                        anchors { left: parent.left; right: parent.right; top: parent.top; margins: 10 * panel.uiScale }
-                                        pal: hp
-                                        k: panel.uiScale
-                                    }
-                                }
+                                pal: hp
+                                k: panel.uiScale
+                                level: root.volume
+                                muted: root.muted
+                                onLevelSet: (v) => root.setVolume(v)
+                                onMuteToggled: root.toggleMute()
                             }
                         }
 

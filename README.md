@@ -20,6 +20,8 @@ A personal paper-and-ink bar for Ryoku on niri. The name means refined elegance.
 - Optional: no background, with ink that turns light or dark to suit the wallpaper.
 - A tray that is always open; left and right click both open an app's menu.
 - Sheets that open at the button you click.
+- The sound sheet switches outputs, sends each app to its own, turns the equalizer on, and shows the
+  microphone's level, who is using it, and a test that records three seconds and plays them back.
 - The network sheet shows traffic, whether a bad call is your home's fault or the provider's (it pings
   the router and 1.1.1.1 while open), the DNS in use with others to pick, and a held button to reconnect.
 
