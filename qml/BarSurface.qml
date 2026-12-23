@@ -1401,6 +1401,16 @@ Item {
                     font.variableAxes: root.pal.valueAxes
                     font.features: { "tnum": 1 }
                 }
+                // Rain within two hours: worth knowing before going out.
+                Style.MaterialIcon {
+                    readonly property var rain: Sky.rain(Shell.Weather.hourly)
+                    visible: rain !== null && rain.hours > 0 && rain.hours <= 2
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: "umbrella"
+                    fill: 1
+                    color: root.pal.seal
+                    font.pixelSize: Math.round(root.px(15) * root.pal.textScale)
+                }
             }
             MouseArea {
                 id: skyArea

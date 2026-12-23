@@ -59,6 +59,27 @@ Column {
         }
     }
 
+    Row {
+        visible: Shell.Weather.available && Shell.Weather.hourly.length > 0
+        spacing: page.px(7)
+        readonly property var rain: Sky.rain(Shell.Weather.hourly)
+        Style.MaterialIcon {
+            anchors.verticalCenter: parent.verticalCenter
+            text: "umbrella"
+            fill: parent.rain ? 1 : 0
+            color: parent.rain ? page.pal.seal : page.pal.inkMuted
+            font.pixelSize: page.px(17)
+        }
+        Text {
+            anchors.verticalCenter: parent.verticalCenter
+            text: !parent.rain ? L.t("No rain in the next 12 hours")
+                : parent.rain.hours === 0 ? L.t("Raining now") : L.t("Rain around") + " " + parent.rain.time
+            color: parent.rain ? page.pal.ink : page.pal.inkMuted
+            font.family: page.pal.text
+            font.pixelSize: page.px(12)
+        }
+    }
+
     Style.StyleRect {
         visible: Shell.Weather.available && Shell.Weather.hourly.length > 0
         width: parent.width
