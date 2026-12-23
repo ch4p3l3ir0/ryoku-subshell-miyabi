@@ -15,9 +15,33 @@ Item {
     property real phase: 0
     property var line: []
 
-    onListeningChanged: Shell.AudioBars.setActive(root.owner, root.listening)
-    Component.onCompleted: if (listening) Shell.AudioBars.setActive(root.owner, true)
+    // The shell's listener does not come back when it is let go and asked for again
+    // at once (the next song, a reload), so it is asked for a moment late and let go
+    // well after the music stops.
+    property bool held: false
+    onHeldChanged: Shell.AudioBars.setActive(root.owner, root.held)
+    onListeningChanged: hold.restart()
+    Component.onCompleted: if (listening) hold.restart()
     Component.onDestruction: Shell.AudioBars.setActive(root.owner, false)
+    Timer {
+        id: hold
+        interval: root.listening ? 700 : 5000
+        onTriggered: root.held = root.listening
+    }
+    // Music but no sound heard: the listener may have died (the output changed).
+    // Ask again, less and less often, since the song may just be muted.
+    property int patience: 4000
+    readonly property bool deaf: held && listening && Shell.AudioBars.silent
+    onDeafChanged: if (!deaf && held) patience = 4000
+    Timer {
+        running: root.deaf
+        interval: root.patience
+        onTriggered: {
+            root.patience = Math.min(60000, root.patience * 2);
+            root.held = false;
+            hold.restart();
+        }
+    }
 
     opacity: listening && !Shell.AudioBars.silent ? 0.85 : 0
     Behavior on opacity { NumberAnimation { duration: 300 } }
