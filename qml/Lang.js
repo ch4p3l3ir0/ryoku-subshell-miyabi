@@ -29,7 +29,7 @@ var PT = {
 // quick settings
 "Quick settings": "Ajustes rápidos", "MIYABI · EVERYDAY CONTROLS": "MIYABI · CONTROLES DO DIA A DIA",
 "On": "Ligado", "Off": "Desligado", "Live": "Ligado", "MICROPHONE": "MICROFONE", "STAY AWAKE": "MANTER ATIVO", "NIGHT LIGHT": "LUZ NOTURNA",
-"SILENCE": "SILENCIAR", "SILENCED": "SILENCIADO", "GAME MODE": "MODO JOGO", "SETTINGS": "AJUSTES", "DISK": "DISCO",
+"SILENCE": "SILENCIAR", "SILENCED": "SILENCIADO", "GAME MODE": "MODO JOGO", "FOCUS": "FOCO", "Paused": "Pausado", "SETTINGS": "AJUSTES", "DISK": "DISCO",
 "Nothing to show. Turn controls on under Quick settings in Miyabi's hub.": "Nada para mostrar. Ligue os controles em Ajustes rápidos, nas configurações do Miyabi.",
 "POWER MODE": "MODO DE ENERGIA", "Saver": "Econômico", "Balanced": "Equilibrado", "Performance": "Desempenho",
 "Quiet and cool": "Silencioso e frio", "Everyday use": "Uso do dia a dia", "Full speed": "Velocidade máxima",
@@ -163,7 +163,7 @@ var PT = {
 "Volume": "Volume", "Output level and mute.": "Nível de saída e mudo.", "Brightness": "Brilho", "Screen backlight. Laptops and other backlit panels only.": "Brilho da tela, incluindo monitores compatíveis.",
 "Wi-Fi": "Wi-Fi", "Switch the wireless radio on or off.": "Liga ou desliga o Wi-Fi.", "Bluetooth": "Bluetooth", "Switch the adapter on or off.": "Liga ou desliga o adaptador.", "Microphone": "Microfone", "Mute or unmute the default input.": "Nível e mudo do microfone padrão.",
 "Keep the machine from idling or sleeping.": "Impede o PC de bloquear ou dormir.", "Night light": "Luz noturna", "Warmer colours for the evening.": "Cores mais quentes à noite.", "Do not disturb": "Não perturbe", "Hold notifications back.": "Segura as notificações.",
-"Game mode": "Modo jogo", "Ryoku's game mode.": "O modo jogo do Ryoku. A barra mostra só o essencial.", "Settings": "Configurações", "Opens Ryoku Settings.": "Abre as configurações do Ryoku.",
+"Game mode": "Modo jogo", "Ryoku's game mode.": "O modo jogo do Ryoku. A barra mostra só o essencial.", "Settings": "Configurações", "The gear at the top; opens Ryoku Settings.": "A engrenagem no topo; abre as configurações do Ryoku.", "A pomodoro: click to start or pause, right click to end.": "Um pomodoro: clique para iniciar ou pausar, botão direito para encerrar.",
 "5 HOURS": "5 HORAS", "WEEK": "SEMANA", "Limit reached": "Limite atingido", "Last known": "Último valor", "Runs out": "Acaba", "On pace": "No ritmo",
 "Claude usage": "Uso do Claude", "The 5 hour and weekly limits of a Claude plan. Reads them with Claude Code's login; hidden without it.": "Os limites de 5 horas e da semana do plano Claude. Usa o login do Claude Code; some sem ele.",
 "System figures": "Números do PC", "Processor, graphics, memory, temperature and disk, as plain numbers.": "Processador, vídeo, memória, temperatura e disco, só em números.",

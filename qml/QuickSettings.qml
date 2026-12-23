@@ -74,7 +74,7 @@ Item {
     readonly property bool showMonitors: wants("brightness") && monitorRows.monitors.length > 0
     readonly property bool anySlider: showVolume || showBrightness || showMicLevel || showMonitors
     readonly property bool anyTile: showWifi || showBluetooth || showMic || showAwake
-        || wants("night") || wants("dnd") || wants("game") || wants("settings")
+        || wants("night") || wants("dnd") || wants("game") || wants("focus")
 
     width: parent ? parent.width : px(300)
     implicitHeight: column.implicitHeight
@@ -91,6 +91,8 @@ Item {
             title: L.t("Quick settings")
             eyebrow: L.t("MIYABI · EVERYDAY CONTROLS")
             closable: false
+            actionIcon: root.wants("settings") ? "settings" : ""
+            onActionClicked: { Quickshell.execDetached(["ryoku-shell", "settings"]); root.sessionUsed(); }
         }
 
         QuickVitals {
@@ -274,15 +276,12 @@ Item {
                 selected: Shell.Toggles.gameMode
                 onActivated: Shell.Toggles.toggleGame()
             }
-            PaperButton {
-                visible: root.wants("settings")
+            QuickFocus {
+                visible: root.wants("focus")
                 pal: root.pal
                 uiScale: root.k
                 width: tiles.cell
-                icon: "settings"
-                label: L.t("SETTINGS")
-                detail: "Ryoku"
-                onActivated: { Quickshell.execDetached(["ryoku-shell", "settings"]); root.sessionUsed(); }
+                live: root.live && root.wants("focus")
             }
         }
 

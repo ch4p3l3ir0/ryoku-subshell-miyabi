@@ -1,7 +1,7 @@
 import shell.barkit as Style
 import QtQuick
 
-// Seal badge, title and eyebrow, with an optional close button.
+// Seal badge, title and eyebrow, with an optional button: close, or an action.
 Item {
     id: root
 
@@ -14,7 +14,11 @@ Item {
     property string eyebrow: ""
     property bool closable: true
 
+    // A Material Symbols name: the button at the end does this instead of closing.
+    property string actionIcon: ""
+
     signal closeClicked()
+    signal actionClicked()
 
     function px(v) { return Math.round(v * root.k) }
 
@@ -68,10 +72,10 @@ Item {
 
     Style.StyleRect {
         id: closeBtn
-        visible: root.closable
+        visible: root.closable || root.actionIcon.length > 0
         anchors.right: parent.right
         anchors.verticalCenter: parent.verticalCenter
-        width: root.px(30)
+        width: root.px(root.actionIcon.length > 0 ? 36 : 30)
         height: width
         radius: root.px(root.pal.radiusM)
         color: closeArea.pressed ? root.pal.press : (closeArea.containsMouse ? root.pal.hover : "transparent")
@@ -81,17 +85,25 @@ Item {
         Text {
             anchors.centerIn: parent
             anchors.verticalCenterOffset: -1
+            visible: root.actionIcon.length === 0
             text: "×"
             color: closeArea.containsMouse ? root.pal.ink : root.pal.inkMuted
             font.family: root.pal.mono
             font.pixelSize: root.px(17)
+        }
+        MiyabiIcon {
+            anchors.centerIn: parent
+            visible: root.actionIcon.length > 0
+            text: root.actionIcon
+            color: closeArea.containsMouse ? root.pal.ink : root.pal.inkMuted
+            font.pixelSize: root.px(20)
         }
         MouseArea {
             id: closeArea
             anchors.fill: parent
             hoverEnabled: true
             cursorShape: Qt.PointingHandCursor
-            onClicked: root.closeClicked()
+            onClicked: root.actionIcon.length > 0 ? root.actionClicked() : root.closeClicked()
         }
     }
 }

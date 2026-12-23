@@ -34,6 +34,7 @@ MiyabiTimer MiyabiTimer.qml
 TimerCard TimerCard.qml
 InkWave InkWave.qml
 QuickCapture QuickCapture.qml
+QuickFocus QuickFocus.qml
 WallpaperInk WallpaperInk.qml
 Veil Veil.qml
 ColourPicker ColourPicker.qml

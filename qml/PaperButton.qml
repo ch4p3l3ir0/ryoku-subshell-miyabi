@@ -29,7 +29,11 @@ Style.StyleRect {
     // Hover fades follow the Animations switch.
     property bool animate: pal ? pal.animate : true
 
+    // Whether a right click means something here (`secondary`).
+    property bool rightClick: false
+
     signal activated()
+    signal secondary()
 
     function px(v) { return Math.round(v * root.uiScale) }
 
@@ -116,6 +120,7 @@ Style.StyleRect {
         hoverEnabled: true
         enabled: !root.disabled
         cursorShape: root.disabled ? Qt.ArrowCursor : Qt.PointingHandCursor
-        onClicked: root.activated()
+        acceptedButtons: root.rightClick ? Qt.LeftButton | Qt.RightButton : Qt.LeftButton
+        onClicked: (e) => e.button === Qt.RightButton ? root.secondary() : root.activated()
     }
 }

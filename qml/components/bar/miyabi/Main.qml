@@ -114,6 +114,8 @@ Item {
                     function network(): void { root.toggleSheet("network", ""); }
                     // a countdown in minutes; 0 stops it
                     function timer(minutes: int): void { if (minutes > 0) countdown.item.start(minutes, ""); else countdown.item.stop(); }
+                    // pauses the countdown, or carries on
+                    function timerPause(): void { countdown.item.toggle(); }
                     // opens the colour picker, or closes it
                     function pickColour(): void { const p = colourPicker.item; p.open ? p.close() : p.start(); }
                     // the recording bar, or the end of a recording
