@@ -52,18 +52,21 @@ FloatingWindow {
     }
     function refLabel(ref) {
         const def = Schema.moduleById(String(ref))
-        if (def) return L.t(def.label)
+        if (def) return L.own(def.label)
         const entry = pluginEntryForRef(ref)
         const manifest = entry ? entry.manifest : null
         return manifest && manifest.name ? String(manifest.name) : String(ref).replace(/^ryoku:/, "")
     }
     function refDesc(ref) {
         const def = Schema.moduleById(String(ref))
-        if (def) return L.t(def.desc)
+        if (def) return L.own(def.desc)
         const entry = pluginEntryForRef(ref)
         const manifest = entry ? entry.manifest : null
-        return manifest && manifest.description ? String(manifest.description) : L.t("Ryoku plugin glyph")
+        return manifest && manifest.description ? String(manifest.description) : L.own("Ryoku plugin glyph")
     }
+    readonly property var moduleIcons: ({ workspaces: "grid_view", title: "web_asset", clock: "schedule", weather: "partly_cloudy_day",
+        media: "music_note", tray: "apps", status: "volume_up", indicators: "radio_button_checked", notifications: "notifications", quick: "tune" })
+    function refIcon(ref) { return win.moduleIcons[String(ref)] || "extension" }
     function refKana(ref) {
         const def = Schema.moduleById(String(ref))
         return def ? def.kana : "拡"
@@ -71,7 +74,7 @@ FloatingWindow {
 
     title: "Miyabi"
     visible: true
-    color: PlatformStyle.Theme.surface
+    color: pal.paper
 
     // A fixed size makes tiling compositors float the window, so it opens as a
     // sheet in the middle of the screen like Ryoku Settings does.
@@ -84,17 +87,17 @@ FloatingWindow {
 
     property string section: "appearance"
     readonly property var sections: [
-        { key: "appearance", name: "Appearance", kana: "外観", eyebrow: "MIYABI / SURFACE", lede: "Paper, borders, curvature, scale and motion. Miyabi keeps inner controls concentric with the surface instead of mixing unrelated corner radii." },
-        { key: "geometry", name: "Geometry", kana: "配置", eyebrow: "MIYABI / GEOMETRY", lede: "Put Miyabi on any screen edge, choose its length and alignment, and turn the side edges into a native vertical rail." },
-        { key: "profiles", name: "Profiles", kana: "型", eyebrow: "MIYABI / PROFILES", lede: "Save the complete live Miyabi document as a named profile, then switch designs without losing the one you built before it." },
-        { key: "modules", name: "Modules", kana: "部品", eyebrow: "MIYABI / MODULES", lede: "Every built-in and Ryoku plugin is a placeable module. On a rail the same lanes become top, middle and bottom." },
-        { key: "plugins", name: "Plugins", kana: "拡張", eyebrow: "MIYABI / PLUGINS", lede: "Native Ryoku top-bar plugins are first-class Miyabi modules. Enable, place and configure them without leaving Miyabi." },
-        { key: "typography", name: "Typography", kana: "書体", eyebrow: "MIYABI / TYPE", lede: "Choose the display, interface, mono and Japanese faces independently, then scale text and iconography without changing bar geometry." },
-        { key: "indicator", name: "Progress", kana: "進捗", eyebrow: "MIYABI / PROGRESS", lede: "Day or music progress can live on a module, one lane, one island, or the whole strip. Islands never bridge transparent gaps unless you explicitly ask them to." },
-        { key: "behavior", name: "Behaviour", kana: "動作", eyebrow: "MIYABI / BEHAVIOUR", lede: "Choose how Miyabi treats fullscreen windows and whether it reserves compositor space or floats over application geometry." },
-        { key: "clock", name: "Clock & Date", kana: "時刻", eyebrow: "MIYABI / CLOCK", lede: "What Miyabi’s clock module shows wherever you place it: the time, the date, and how each is written." },
-        { key: "quick", name: "Quick settings", kana: "設定", eyebrow: "MIYABI / QUICK", lede: "Choose which controls the quick settings menu offers. Open the menu with the movable 設 module on the bar." },
-        { key: "spacing", name: "Spacing", kana: "間隔", eyebrow: "MIYABI / SPACE", lede: "Screen gaps, module rhythm, island padding and the separation between independent surfaces." }
+        { key: "appearance", name: "Appearance", icon: "palette", kana: "外観", eyebrow: "MIYABI / SURFACE", lede: "How the bar looks: size, opacity, shape, borders and motion." },
+        { key: "modules", name: "Modules", icon: "widgets", kana: "部品", eyebrow: "MIYABI / MODULES", lede: "What is on the bar and where. Move a module between lanes, reorder it or hide it." },
+        { key: "quick", name: "Quick settings", icon: "tune", kana: "設定", eyebrow: "MIYABI / QUICK", lede: "What the quick settings panel shows. It opens from 設 on the bar and with Super+Escape." },
+        { key: "clock", name: "Clock & Date", icon: "schedule", kana: "時刻", eyebrow: "MIYABI / CLOCK", lede: "The time and the date, and how each is written." },
+        { key: "geometry", name: "Position", icon: "dock_to_bottom", kana: "配置", eyebrow: "MIYABI / POSITION", lede: "Which edge the bar sits on, how long it is and how it lines up." },
+        { key: "spacing", name: "Spacing", icon: "space_bar", kana: "間隔", eyebrow: "MIYABI / SPACE", lede: "The gaps around the bar and the room between modules." },
+        { key: "indicator", name: "Progress", icon: "linear_scale", kana: "進捗", eyebrow: "MIYABI / PROGRESS", lede: "The thin line that follows the day or the music." },
+        { key: "behavior", name: "Behaviour", icon: "fullscreen", kana: "動作", eyebrow: "MIYABI / BEHAVIOUR", lede: "What the bar does with fullscreen windows and with the space around it." },
+        { key: "typography", name: "Fonts", icon: "text_fields", kana: "書体", eyebrow: "MIYABI / TYPE", lede: "The typefaces, and the size of text and icons." },
+        { key: "plugins", name: "Plugins", icon: "extension", kana: "拡張", eyebrow: "MIYABI / PLUGINS", lede: "Ryoku plugins that can sit on the bar." },
+        { key: "profiles", name: "Profiles", icon: "bookmark", kana: "型", eyebrow: "MIYABI / PROFILES", lede: "Save the whole setup under a name and switch between setups." }
     ]
     readonly property var current: {
         for (let i = 0; i < win.sections.length; ++i)
@@ -122,31 +125,13 @@ FloatingWindow {
                 anchors.margins: Tokens.s5
                 spacing: Tokens.s4
 
-                // The masthead plate: framed, with the bar's own seal.
-                Style.StyleRect {
-                    width: parent.width
-                    height: 64
-                    color: "transparent"
-                    radius: Tokens.radius
-                    border.width: Tokens.border
-                    border.color: PlatformStyle.Theme.outlineVariant
-                    Row {
-                        anchors { left: parent.left; verticalCenter: parent.verticalCenter; leftMargin: Tokens.s4 }
-                        spacing: Tokens.s3
-                        Text { text: "業"; color: PlatformStyle.Theme.onSurface; font.family: Tokens.jp; font.pixelSize: 22; anchors.verticalCenter: parent.verticalCenter }
-                        Column {
-                            spacing: 1
-                            anchors.verticalCenter: parent.verticalCenter
-                            Text {
-                                text: L.t("MIYABI"); color: PlatformStyle.Theme.onSurface; font.family: Tokens.ui
-                                font.pixelSize: 14; font.weight: Font.Medium; font.letterSpacing: 2.4
-                            }
-                            Text {
-                                text: L.t("BAR SETTINGS"); color: PlatformStyle.Theme.onSurfaceVariant
-                                font.family: Tokens.mono; font.pixelSize: 10; font.letterSpacing: 1.4
-                            }
-                        }
-                    }
+                // The same head as every sheet: the seal, the name, a caps label.
+                PopupHeader {
+                    pal: win.pal
+                    glyph: "雅"
+                    title: "Miyabi"
+                    eyebrow: L.own("SETTINGS")
+                    closable: false
                 }
             }
 
@@ -167,37 +152,34 @@ FloatingWindow {
                         Style.StyleRect {
                             anchors.fill: parent
                             anchors.topMargin: 1; anchors.bottomMargin: 1
-                            radius: Tokens.radius
-                            color: navItem.sel ? PlatformStyle.Theme.inverseSurface : (nh.hovered ? PlatformStyle.Theme.threadBg : "transparent")
-                            Behavior on color { enabled: win.animate; ColorAnimation { duration: Tokens.snap } }
+                            radius: win.pal.radiusS + 2
+                            color: navItem.sel ? win.pal.sealTint : (nh.hovered ? win.pal.hover : "transparent")
+                            border.width: 1
+                            border.color: navItem.sel ? win.pal.sealEdge : "transparent"
+                            Behavior on color { enabled: win.animate; ColorAnimation { duration: 120 } }
                         }
-                        // selection is typography: the live section takes the // lead
-                        Row {
-                            x: Tokens.s3
-                            anchors.verticalCenter: parent.verticalCenter
-                            spacing: Tokens.s2
-                            Text {
-                                id: navLead
-                                visible: navItem.sel
-                                text: "//"
-                                color: PlatformStyle.Theme.inverseOnSurface
-                                font.family: Tokens.mono; font.pixelSize: 11
-                                anchors.verticalCenter: parent.verticalCenter
-                            }
-                            Text {
-                                text: L.t(navItem.modelData.name)
-                                color: navItem.sel ? PlatformStyle.Theme.inverseOnSurface : PlatformStyle.Theme.onSurfaceVariant
-                                font.family: Tokens.ui; font.pixelSize: 14
-                                anchors.verticalCenter: parent.verticalCenter
-                                Behavior on color { enabled: win.animate; ColorAnimation { duration: Tokens.snap } }
-                            }
+                        MiyabiIcon {
+                            id: navIcon
+                            anchors { left: parent.left; leftMargin: 11; verticalCenter: parent.verticalCenter }
+                            text: navItem.modelData.icon
+                            fill: navItem.sel ? 1 : 0
+                            color: navItem.sel ? win.pal.seal : win.pal.inkMuted
+                            font.pixelSize: 18
                         }
                         Text {
-                            anchors { right: parent.right; rightMargin: Tokens.s3; verticalCenter: parent.verticalCenter }
+                            anchors { left: navIcon.right; leftMargin: 11; verticalCenter: parent.verticalCenter }
+                            text: L.own(navItem.modelData.name)
+                            color: navItem.sel || nh.hovered ? win.pal.ink : win.pal.inkMuted
+                            font.family: win.pal.text
+                            font.pixelSize: 13
+                            font.weight: navItem.sel ? Font.Medium : Font.Normal
+                        }
+                        Text {
+                            anchors { right: parent.right; rightMargin: 11; verticalCenter: parent.verticalCenter }
                             text: navItem.modelData.kana
-                            color: navItem.sel ? PlatformStyle.Theme.inverseOnSurface : PlatformStyle.Theme.onSurfaceVariant
-                            font.family: Tokens.jp; font.pixelSize: 12
-                            Behavior on color { enabled: win.animate; ColorAnimation { duration: Tokens.snap } }
+                            color: win.pal.inkFaint
+                            font.family: win.pal.jp
+                            font.pixelSize: 11
                         }
                         HoverHandler { id: nh; cursorShape: Qt.PointingHandCursor }
                         TapHandler { onTapped: win.section = navItem.modelData.key }
@@ -223,7 +205,7 @@ FloatingWindow {
                     spacing: Tokens.s2
 
                     Text {
-                        text: L.t("CREDITS")
+                        text: L.own("BASED ON KARUMA, BY")
                         color: PlatformStyle.Theme.onSurfaceVariant
                         font.family: Tokens.mono
                         font.pixelSize: Tokens.fTiny
@@ -289,57 +271,19 @@ FloatingWindow {
                 width: pageArea.width - 14
                 spacing: Tokens.s3
 
-                Item {
-                    width: parent.width
-                    height: 14
-                    Row {
-                        id: eyebrow
-                        anchors.verticalCenter: parent.verticalCenter
-                        spacing: Tokens.s2
-                        Rectangle { width: 16; height: Tokens.border; color: PlatformStyle.Theme.onSurface; anchors.verticalCenter: parent.verticalCenter }
-                        Text { text: "業"; color: PlatformStyle.Theme.onSurface; font.family: Tokens.jp; font.pixelSize: Tokens.fMicro; anchors.verticalCenter: parent.verticalCenter }
-                        Text {
-                            text: L.t("BAR")
-                            color: PlatformStyle.Theme.onSurfaceVariant
-                            font.family: Tokens.ui
-                            font.pixelSize: Tokens.fTiny
-                            font.weight: Font.Medium
-                            font.letterSpacing: Tokens.trackMark
-                            anchors.verticalCenter: parent.verticalCenter
-                        }
-                    }
-                    Rectangle {
-                        anchors.left: eyebrow.right
-                        anchors.right: register.left
-                        anchors.verticalCenter: parent.verticalCenter
-                        anchors.leftMargin: Tokens.s3
-                        anchors.rightMargin: Tokens.s3
-                        height: Tokens.border
-                        color: PlatformStyle.Theme.outlineVariant
-                    }
-                    Text {
-                        id: register
-                        anchors.right: parent.right
-                        anchors.verticalCenter: parent.verticalCenter
-                        text: L.t(win.current.eyebrow)
-                        color: PlatformStyle.Theme.onSurfaceVariant
-                        font.family: Tokens.mono
-                        font.pixelSize: Tokens.fTiny
-                        font.letterSpacing: Tokens.trackLabel
-                    }
-                }
-                Text {
-                    text: L.t(win.current.name)
-                    color: PlatformStyle.Theme.onSurface
-                    font.family: Tokens.display
-                    font.pixelSize: Tokens.fTitle
+                PopupHeader {
+                    pal: win.pal
+                    glyph: win.current.kana.charAt(0)
+                    title: L.own(win.current.name)
+                    eyebrow: L.own(win.current.eyebrow)
+                    onCloseClicked: { win.cfg.flushNow(); win.closeRequested(); }
                 }
                 Text {
                     width: Math.min(parent.width, 720)
-                    text: L.t(win.current.lede)
-                    color: PlatformStyle.Theme.onSurfaceVariant
-                    font.family: Tokens.ui
-                    font.pixelSize: Tokens.fBody
+                    text: L.own(win.current.lede)
+                    color: win.pal.inkMuted
+                    font.family: win.pal.text
+                    font.pixelSize: 13
                     wrapMode: Text.WordWrap
                 }
             }
@@ -382,14 +326,14 @@ FloatingWindow {
         property string what: ""
         anchors.left: parent.left
         anchors.right: parent.right
-        label: L.t("Restore defaults")
+        label: L.own("Restore defaults")
         desc: resetRow.what
         source: "settings.json"
         controlWidth: 100
         Btn {
             anchors.right: parent.right
             anchors.verticalCenter: parent.verticalCenter
-            text: L.t("RESET")
+            text: L.own("RESET")
             onAct: win.cfg.reset(resetRow.which)
         }
     }
@@ -439,7 +383,7 @@ FloatingWindow {
         }
 
         Text {
-            text: L.t(ps.setting && ps.setting.label ? String(ps.setting.label) : ps.skey)
+            text: L.own(ps.setting && ps.setting.label ? String(ps.setting.label) : ps.skey)
             color: PlatformStyle.Theme.onSurfaceVariant
             font.family: Tokens.mono
             font.pixelSize: Tokens.fTiny
@@ -545,9 +489,9 @@ FloatingWindow {
     // What the Indicator page says about the music source.
     function musicStatus() {
         const m = win.media;
-        if (!m) return L.t("No media player found. The line stays empty until something plays.");
-        if (!m.hasLength) return m.title + " · " + L.t("this player does not report a track length, so the line stays empty.");
-        return (m.playing ? L.t("Following") : L.t("Paused on")) + " " + m.title + " · " + Math.round(m.progress * 100) + "%";
+        if (!m) return L.own("No media player found. The line stays empty until something plays.");
+        if (!m.hasLength) return m.title + " · " + L.own("this player does not report a track length, so the line stays empty.");
+        return (m.playing ? L.own("Following") : L.own("Paused on")) + " " + m.title + " · " + Math.round(m.progress * 100) + "%";
     }
 
     // ── appearance ───────────────────────────────────────────────────────────
@@ -561,13 +505,13 @@ FloatingWindow {
             SettingCard {
                 id: lookCard
                 width: parent.width
-                title: L.t("STRIP")
+                title: L.own("STRIP")
                 kana: "帯"
 
                 SettingRow {
                     anchors.left: parent.left; anchors.right: parent.right
-                    label: L.t("Thickness")
-                    desc: L.t("Logical height of Top/Bottom Miyabi. Side rails use their own width control under Geometry.")
+                    label: L.own("Thickness")
+                    desc: L.own("How tall the bar is. A bar on the side has its own width, under Position.")
                     source: "settings.json"; unit: "px"; value: String(win.conf.height)
                     controlWidth: Math.min(240, Math.max(160, Math.round(lookCard.width * 0.34)))
                     Slid {
@@ -580,8 +524,8 @@ FloatingWindow {
                 SettingRow {
                     anchors.left: parent.left; anchors.right: parent.right
                     divider: true
-                    label: L.t("Bar size")
-                    desc: L.t("Scales the whole strip together: its height, icons, text and spacing.")
+                    label: L.own("Bar size")
+                    desc: L.own("Scales the whole strip together: its height, icons, text and spacing.")
                     source: "settings.json"
                     unit: "%"
                     value: String(Math.round(win.conf.scale * 100))
@@ -596,8 +540,8 @@ FloatingWindow {
                 SettingRow {
                     anchors.left: parent.left; anchors.right: parent.right
                     divider: true
-                    label: L.t("Background opacity")
-                    desc: L.t("How solid the strip's paper is. The ink on it stays fully drawn.")
+                    label: L.own("Background opacity")
+                    desc: L.own("How solid the strip's paper is. The ink on it stays fully drawn.")
                     source: "settings.json"
                     unit: "%"
                     value: String(Math.round(win.conf.opacity * 100))
@@ -612,27 +556,27 @@ FloatingWindow {
                 SettingRow {
                     anchors.left: parent.left; anchors.right: parent.right
                     divider: true; block: true
-                    label: L.t("Layout")
+                    label: L.own("Layout")
                     desc: win.conf.layout === "islands"
-                        ? L.t("Three separate left, centre and right paper islands.")
-                        : L.t("One continuous paper strip across the bar.")
+                        ? L.own("Three separate left, centre and right paper islands.")
+                        : L.own("One continuous paper strip across the bar.")
                     source: "settings.json"
                     Seg {
                         anchors.left: parent.left; anchors.right: parent.right
                         anchors.verticalCenter: parent.verticalCenter
-                        options: [L.t("Strip"), L.t("Islands")]
-                        current: win.conf.layout === "strip" ? L.t("Strip") : L.t("Islands")
-                        onChose: label => win.cfg.set("layout", label === L.t("Strip") ? "strip" : "islands")
+                        options: [L.own("Strip"), L.own("Islands")]
+                        current: win.conf.layout === "strip" ? L.own("Strip") : L.own("Islands")
+                        onChose: label => win.cfg.set("layout", label === L.own("Strip") ? "strip" : "islands")
                     }
                 }
 
                 SettingRow {
                     anchors.left: parent.left; anchors.right: parent.right
                     divider: true; controlWidth: 54
-                    label: L.t("Floating")
+                    label: L.own("Floating")
                     desc: win.conf.layout === "islands"
-                        ? L.t("Add outer space around the three islands.")
-                        : L.t("Lift the strip off the screen edges. Off is a full-width bar.")
+                        ? L.own("Add outer space around the three islands.")
+                        : L.own("Lift the strip off the screen edges. Off is a full-width bar.")
                     source: "settings.json"
                     Sw {
                         anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
@@ -644,31 +588,31 @@ FloatingWindow {
                 SettingRow {
                     anchors.left: parent.left; anchors.right: parent.right
                     divider: true; block: true
-                    label: L.t("Shape")
+                    label: L.own("Shape")
                     desc: win.conf.layout === "islands"
-                        ? L.t("The corners of each island.")
+                        ? L.own("The corners of each island.")
                         : (win.conf.floating
-                            ? L.t("The ends of the floating strip.")
-                            : L.t("A full-width strip is always square. Turn on Floating to choose."))
+                            ? L.own("The ends of the floating strip.")
+                            : L.own("A full-width strip is always square. Turn on Floating to choose."))
                     source: "settings.json"
                     enabled: win.conf.layout === "islands" || win.conf.floating
                     opacity: enabled ? 1 : 0.5
                     Seg {
                         anchors.left: parent.left; anchors.right: parent.right
                         anchors.verticalCenter: parent.verticalCenter
-                        options: [L.t("Square"), L.t("Rounded"), L.t("Pill")]
-                        current: win.conf.shape === "square" ? L.t("Square")
-                            : win.conf.shape === "pill" ? L.t("Pill") : L.t("Rounded")
+                        options: [L.own("Square"), L.own("Rounded"), L.own("Pill")]
+                        current: win.conf.shape === "square" ? L.own("Square")
+                            : win.conf.shape === "pill" ? L.own("Pill") : L.own("Rounded")
                         onChose: label => win.cfg.set("shape",
-                            label === L.t("Square") ? "square" : label === L.t("Pill") ? "pill" : "rounded")
+                            label === L.own("Square") ? "square" : label === L.own("Pill") ? "pill" : "rounded")
                     }
                 }
 
                 SettingRow {
                     anchors.left: parent.left; anchors.right: parent.right
                     divider: true
-                    label: L.t("Outer radius")
-                    desc: L.t("Rounded surfaces use this radius. Pill still follows half the surface thickness.")
+                    label: L.own("Outer radius")
+                    desc: L.own("Rounded surfaces use this radius. Pill still follows half the surface thickness.")
                     source: "settings.json"; unit: "px"; value: String(win.conf.cornerRadius)
                     controlWidth: Math.min(240, Math.max(160, Math.round(lookCard.width * 0.34)))
                     Slid {
@@ -681,8 +625,8 @@ FloatingWindow {
                 SettingRow {
                     anchors.left: parent.left; anchors.right: parent.right
                     divider: true
-                    label: L.t("Inner curve")
-                    desc: L.t("Offsets the automatically concentric module radius. Zero is mathematically matched.")
+                    label: L.own("Inner curve")
+                    desc: L.own("Offsets the automatically concentric module radius. Zero is mathematically matched.")
                     source: "settings.json"; unit: "px"; value: (win.conf.innerRadiusBias > 0 ? "+" : "") + String(win.conf.innerRadiusBias)
                     controlWidth: Math.min(240, Math.max(160, Math.round(lookCard.width * 0.34)))
                     Slid {
@@ -695,8 +639,8 @@ FloatingWindow {
                 SettingRow {
                     anchors.left: parent.left; anchors.right: parent.right
                     divider: true
-                    label: L.t("Border width")
-                    desc: L.t("Outline thickness for the strip, islands and treated modules.")
+                    label: L.own("Border width")
+                    desc: L.own("Outline thickness for the strip, islands and treated modules.")
                     source: "settings.json"; unit: "px"; value: String(win.conf.borderWidth)
                     controlWidth: Math.min(240, Math.max(160, Math.round(lookCard.width * 0.34)))
                     Slid {
@@ -709,8 +653,8 @@ FloatingWindow {
                 SettingRow {
                     anchors.left: parent.left; anchors.right: parent.right
                     divider: true
-                    label: L.t("Border opacity")
-                    desc: L.t("How strongly the paper edge is drawn.")
+                    label: L.own("Border opacity")
+                    desc: L.own("How strongly the paper edge is drawn.")
                     source: "settings.json"; unit: "%"; value: String(Math.round(win.conf.borderOpacity * 100))
                     controlWidth: Math.min(240, Math.max(160, Math.round(lookCard.width * 0.34)))
                     Slid {
@@ -723,7 +667,7 @@ FloatingWindow {
 
             SettingCard {
                 width: parent.width
-                title: L.t("PROFILES")
+                title: L.own("PROFILES")
                 kana: "型"
                 collapsible: false
 
@@ -751,7 +695,7 @@ FloatingWindow {
                                     spacing: 2
                                     Text {
                                         width: parent.width
-                                        text: L.t(preset.modelData.label)
+                                        text: L.own(preset.modelData.label)
                                         color: PlatformStyle.Theme.onSurface
                                         font.family: Tokens.ui; font.pixelSize: Tokens.fSmall; font.weight: Font.DemiBold
                                         horizontalAlignment: Text.AlignHCenter
@@ -759,7 +703,7 @@ FloatingWindow {
                                     }
                                     Text {
                                         width: parent.width
-                                        text: L.t(preset.modelData.desc)
+                                        text: L.own(preset.modelData.desc)
                                         color: PlatformStyle.Theme.onSurfaceVariant
                                         font.family: Tokens.ui; font.pixelSize: Tokens.fTiny
                                         horizontalAlignment: Text.AlignHCenter
@@ -777,14 +721,14 @@ FloatingWindow {
             SettingCard {
                 id: wsCard
                 width: parent.width
-                title: L.t("WORKSPACES")
+                title: L.own("WORKSPACES")
                 kana: "頁"
 
                 SettingRow {
                     anchors.left: parent.left; anchors.right: parent.right
                     block: true
-                    label: L.t("Workspace style")
-                    desc: L.t(Schema.WORKSPACE_STYLES.filter(function (w) { return w.id === win.conf.workspaceStyle; })[0].desc) + " " + L.t("Applies to the running bar at once.")
+                    label: L.own("Workspace style")
+                    desc: L.own(Schema.WORKSPACE_STYLES.filter(function (w) { return w.id === win.conf.workspaceStyle; })[0].desc) + " " + L.own("Applies to the running bar at once.")
                     source: "settings.json"
 
                     Row {
@@ -858,7 +802,7 @@ FloatingWindow {
                                     Text {
                                         width: parent.width
                                         horizontalAlignment: Text.AlignHCenter
-                                        text: L.t(styleCard.modelData.label)
+                                        text: L.own(styleCard.modelData.label)
                                         color: styleCard.sel ? PlatformStyle.Theme.inverseOnSurface : PlatformStyle.Theme.onSurface
                                         font.family: Tokens.ui; font.pixelSize: 13; font.weight: Font.Medium
                                         elide: Text.ElideRight
@@ -866,7 +810,7 @@ FloatingWindow {
                                     Text {
                                         width: parent.width
                                         horizontalAlignment: Text.AlignHCenter
-                                        text: styleCard.sel ? L.t("IN USE") : (styleCard.modelData.id === "kanji" ? L.t("DEFAULT") : " ")
+                                        text: styleCard.sel ? L.own("IN USE") : (styleCard.modelData.id === "kanji" ? L.own("DEFAULT") : " ")
                                         color: styleCard.sel ? PlatformStyle.Theme.inverseOnSurface : PlatformStyle.Theme.onSurfaceVariant
                                         font.family: Tokens.mono; font.pixelSize: Tokens.fTiny
                                         font.letterSpacing: Tokens.trackLabel
@@ -883,14 +827,14 @@ FloatingWindow {
 
             SettingCard {
                 width: parent.width
-                title: L.t("MOTION")
+                title: L.own("MOTION")
                 kana: "動"
 
                 SettingRow {
                     anchors.left: parent.left; anchors.right: parent.right
                     controlWidth: 54
-                    label: L.t("Animations")
-                    desc: L.t("Fades, slides and transitions on the strip, its pop-ups and menus, and this hub. Off makes every change immediate.")
+                    label: L.own("Animations")
+                    desc: L.own("Fades, slides and transitions on the strip, its pop-ups and menus, and this hub. Off makes every change immediate.")
                     source: "settings.json"
                     Sw {
                         anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
@@ -902,10 +846,10 @@ FloatingWindow {
 
             SettingCard {
                 width: parent.width
-                title: L.t("DEFAULT")
+                title: L.own("DEFAULT")
                 kana: "初期"
                 collapsible: false
-                ResetRow { which: "appearance"; what: L.t("Normal size, shipped opacity, islands layout, floating rounded shape, kanji workspaces, animations on.") }
+                ResetRow { which: "appearance"; what: L.own("Miyabi's own size, opacity and rounded floating strip, kanji workspaces, animations on.") }
             }
         }
     }
@@ -920,14 +864,14 @@ FloatingWindow {
 
             SettingCard {
                 width: parent.width
-                title: L.t("TIME")
+                title: L.own("TIME")
                 kana: "時"
 
                 SettingRow {
                     anchors.left: parent.left; anchors.right: parent.right
                     controlWidth: 54
-                    label: L.t("Show time")
-                    desc: L.t("The clock itself. The date can stay on its own.")
+                    label: L.own("Show time")
+                    desc: L.own("The clock itself. The date can stay on its own.")
                     source: "settings.json"
                     Sw {
                         anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
@@ -939,31 +883,31 @@ FloatingWindow {
                 SettingRow {
                     anchors.left: parent.left; anchors.right: parent.right
                     divider: true; block: true
-                    label: L.t("Time format")
-                    desc: L.t("Reads") + " " + Qt.formatTime(win.now, win.conf.hours === "24h" ? "HH:mm" : "h:mm AP")
+                    label: L.own("Time format")
+                    desc: L.own("Reads") + " " + Qt.formatTime(win.now, win.conf.hours === "24h" ? "HH:mm" : "h:mm AP")
                     source: "settings.json"
                     enabled: win.conf.showClock
                     opacity: win.conf.showClock ? 1 : 0.5
                     Seg {
                         anchors.left: parent.left; anchors.right: parent.right
                         anchors.verticalCenter: parent.verticalCenter
-                        options: [L.t("12-hour"), L.t("24-hour")]
-                        current: win.conf.hours === "24h" ? L.t("24-hour") : L.t("12-hour")
-                        onChose: label => win.cfg.set("hours", label === L.t("24-hour") ? "24h" : "12h")
+                        options: [L.own("12-hour"), L.own("24-hour")]
+                        current: win.conf.hours === "24h" ? L.own("24-hour") : L.own("12-hour")
+                        onChose: label => win.cfg.set("hours", label === L.own("24-hour") ? "24h" : "12h")
                     }
                 }
             }
 
             SettingCard {
                 width: parent.width
-                title: L.t("DATE")
+                title: L.own("DATE")
                 kana: "暦"
 
                 SettingRow {
                     anchors.left: parent.left; anchors.right: parent.right
                     controlWidth: 54
-                    label: L.t("Show date")
-                    desc: L.t("Beside the time, or alone when the time is off. On a very crowded strip the date steps aside first.")
+                    label: L.own("Show date")
+                    desc: L.own("Beside the time, or alone when the time is off. On a very crowded strip the date steps aside first.")
                     source: "settings.json"
                     Sw {
                         anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
@@ -987,7 +931,7 @@ FloatingWindow {
                         spacing: Tokens.s3
 
                         Text {
-                            text: L.t("FORMAT")
+                            text: L.own("FORMAT")
                             color: PlatformStyle.Theme.onSurfaceVariant
                             font.family: Tokens.mono; font.pixelSize: Tokens.fTiny; font.letterSpacing: Tokens.trackLabel
                         }
@@ -1039,7 +983,7 @@ FloatingWindow {
                         }
 
                         Text {
-                            text: L.t("CUSTOM PATTERN")
+                            text: L.own("CUSTOM PATTERN")
                             color: PlatformStyle.Theme.onSurfaceVariant
                             font.family: Tokens.mono; font.pixelSize: Tokens.fTiny; font.letterSpacing: Tokens.trackLabel
                         }
@@ -1091,7 +1035,7 @@ FloatingWindow {
 
                         Text {
                             width: parent.width
-                            text: L.t("A Qt date pattern: d dd ddd dddd for the day, M MM MMM MMMM for the month, yy yyyy for the year. Put | between two parts to stack them on two lines, and wrap any literal letters in 'single quotes'. The strip prints the date in capitals. Clear the field to return to the default.")
+                            text: L.own("A Qt date pattern: d dd ddd dddd for the day, M MM MMM MMMM for the month, yy yyyy for the year. Put | between two parts to stack them on two lines, and wrap any literal letters in 'single quotes'. The strip prints the date in capitals. Clear the field to return to the default.")
                             color: PlatformStyle.Theme.onSurfaceVariant
                             font.family: Tokens.ui
                             font.pixelSize: Tokens.fSmall
@@ -1103,10 +1047,10 @@ FloatingWindow {
 
             SettingCard {
                 width: parent.width
-                title: L.t("DEFAULT")
+                title: L.own("DEFAULT")
                 kana: "初期"
                 collapsible: false
-                ResetRow { which: "clock"; what: L.t("Time and date shown, 12-hour clock, the default date pattern.") }
+                ResetRow { which: "clock"; what: L.own("The time alone, on a 12-hour clock.") }
             }
         }
     }
@@ -1121,42 +1065,42 @@ FloatingWindow {
 
             SettingCard {
                 width: parent.width
-                title: L.t("SOURCE")
+                title: L.own("SOURCE")
                 kana: "源"
                 collapsible: false
                 SettingRow {
                     anchors.left: parent.left; anchors.right: parent.right
                     block: true
-                    label: L.t("Progress source")
-                    desc: win.conf.indicator === "disabled" ? L.t("Progress is disabled.")
-                        : win.conf.indicator === "music" ? L.t("Follow the current track position when the player reports a duration.")
-                        : L.t("Fill from midnight to midnight using the local time.")
+                    label: L.own("Progress source")
+                    desc: win.conf.indicator === "disabled" ? L.own("Progress is disabled.")
+                        : win.conf.indicator === "music" ? L.own("Follow the current track position when the player reports a duration.")
+                        : L.own("Fill from midnight to midnight using the local time.")
                     source: "settings.json"
                     Seg {
                         anchors.left: parent.left; anchors.right: parent.right
                         anchors.verticalCenter: parent.verticalCenter
-                        options: [L.t("Off"), L.t("Day"), L.t("Music")]
-                        current: win.conf.indicator === "disabled" ? L.t("Off") : win.conf.indicator === "music" ? L.t("Music") : L.t("Day")
-                        onChose: label => win.cfg.set("indicator", label === L.t("Off") ? "disabled" : label === L.t("Music") ? "music" : "daily")
+                        options: [L.own("Off"), L.own("Day"), L.own("Music")]
+                        current: win.conf.indicator === "disabled" ? L.own("Off") : win.conf.indicator === "music" ? L.own("Music") : L.own("Day")
+                        onChose: label => win.cfg.set("indicator", label === L.own("Off") ? "disabled" : label === L.own("Music") ? "music" : "daily")
                     }
                 }
             }
 
             SettingCard {
                 width: parent.width
-                title: L.t("PRESENTATION")
+                title: L.own("PRESENTATION")
                 kana: "線"
 
                 SettingRow {
                     anchors.left: parent.left; anchors.right: parent.right
                     block: true
-                    label: L.t("Style")
-                    desc: L.t("Choose how progress is drawn. Accent uses the live Ryoku primary colour.")
+                    label: L.own("Style")
+                    desc: L.own("Choose how progress is drawn. Accent uses the live Ryoku primary colour.")
                     source: "settings.json"
                     Chips {
                         anchors.left: parent.left; anchors.right: parent.right
                         options: ["none", "hairline", "track", "fill", "accent"]
-                        labels: ({ none: L.t("None"), hairline: L.t("Hairline"), track: L.t("Track"), fill: L.t("Fill"), accent: L.t("Accent") })
+                        labels: ({ none: L.own("None"), hairline: L.own("Hairline"), track: L.own("Track"), fill: L.own("Fill"), accent: L.own("Accent") })
                         current: win.conf.progressStyle
                         onChose: value => win.cfg.set("progressStyle", value)
                     }
@@ -1165,15 +1109,15 @@ FloatingWindow {
                 SettingRow {
                     anchors.left: parent.left; anchors.right: parent.right
                     divider: true; block: true
-                    label: L.t("Placement")
+                    label: L.own("Placement")
                     desc: win.conf.layout === "islands" && win.conf.progressPlacement === "auto"
-                        ? L.t("Automatic keeps progress on the centre island. It never crosses the transparent channels.")
-                        : L.t("Attach progress to a module, lane/island, or deliberately span the whole Miyabi surface.")
+                        ? L.own("Automatic keeps progress on the centre island. It never crosses the transparent channels.")
+                        : L.own("Attach progress to a module, lane/island, or deliberately span the whole Miyabi surface.")
                     source: "settings.json"
                     Chips {
                         anchors.left: parent.left; anchors.right: parent.right
                         options: ["auto", "module", "left", "center", "right", "whole"]
-                        labels: ({ auto: L.t("Automatic"), module: L.t("Module"), left: L.t("Left / Top"), center: L.t("Centre / Middle"), right: L.t("Right / Bottom"), whole: L.t("Whole bar") })
+                        labels: ({ auto: L.own("Automatic"), module: L.own("Module"), left: L.own("Left / Top"), center: L.own("Centre / Middle"), right: L.own("Right / Bottom"), whole: L.own("Whole bar") })
                         current: win.conf.progressPlacement
                         onChose: value => win.cfg.set("progressPlacement", value)
                     }
@@ -1182,8 +1126,8 @@ FloatingWindow {
                 SettingRow {
                     anchors.left: parent.left; anchors.right: parent.right
                     divider: true
-                    label: L.t("Thickness")
-                    desc: L.t("Track thickness in logical pixels.")
+                    label: L.own("Thickness")
+                    desc: L.own("Track thickness in logical pixels.")
                     source: "settings.json"; unit: "px"; value: String(win.conf.progressThickness)
                     controlWidth: Math.min(240, Math.max(160, Math.round(parent.width * 0.34)))
                     Slid { anchors.fill: parent; from: 1; to: 8; value: win.conf.progressThickness; onModified: value => win.cfg.set("progressThickness", Math.round(value)) }
@@ -1191,8 +1135,8 @@ FloatingWindow {
                 SettingRow {
                     anchors.left: parent.left; anchors.right: parent.right
                     divider: true
-                    label: L.t("Opacity")
-                    desc: L.t("Strength of the filled portion and playhead.")
+                    label: L.own("Opacity")
+                    desc: L.own("Strength of the filled portion and playhead.")
                     source: "settings.json"; unit: "%"; value: String(Math.round(win.conf.progressOpacity * 100))
                     controlWidth: Math.min(240, Math.max(160, Math.round(parent.width * 0.34)))
                     Slid { anchors.fill: parent; from: 0.1; to: 1; value: win.conf.progressOpacity; onModified: value => win.cfg.set("progressOpacity", Math.round(value * 100) / 100) }
@@ -1211,10 +1155,10 @@ FloatingWindow {
 
             SettingCard {
                 width: parent.width
-                title: L.t("DEFAULT")
+                title: L.own("DEFAULT")
                 kana: "初期"
                 collapsible: false
-                ResetRow { which: "indicator"; what: L.t("Restore the default day-progress treatment.") }
+                ResetRow { which: "indicator"; what: L.own("Restore the default day-progress treatment.") }
             }
         }
     }
@@ -1229,7 +1173,7 @@ FloatingWindow {
 
             SettingCard {
                 width: parent.width
-                title: L.t("CONTROLS")
+                title: L.own("CONTROLS")
                 kana: "操"
 
                 Repeater {
@@ -1240,8 +1184,8 @@ FloatingWindow {
                         anchors.left: parent.left; anchors.right: parent.right
                         divider: index > 0
                         controlWidth: 54
-                        label: L.t(modelData.label)
-                        desc: L.t(modelData.desc)
+                        label: L.own(modelData.label)
+                        desc: L.own(modelData.desc)
                         source: "settings.json"
                         Sw {
                             anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
@@ -1254,7 +1198,7 @@ FloatingWindow {
 
             Text {
                 width: parent.width
-                text: L.t("A control the machine has no hardware for (brightness on a desktop, Bluetooth with no adapter) is left out of the menu automatically. The 設 button is a module: hide or move it under Modules.")
+                text: L.own("A control with no hardware behind it, such as Bluetooth without an adapter, stays out on its own. Right-click 設 to come back to this window.")
                 color: PlatformStyle.Theme.onSurfaceVariant
                 font.family: Tokens.ui
                 font.pixelSize: Tokens.fSmall
@@ -1263,10 +1207,10 @@ FloatingWindow {
 
             SettingCard {
                 width: parent.width
-                title: L.t("DEFAULT")
+                title: L.own("DEFAULT")
                 kana: "初期"
                 collapsible: false
-                ResetRow { which: "quick"; what: L.t("Offer every control.") }
+                ResetRow { which: "quick"; what: L.own("Offer every control.") }
             }
         }
     }
@@ -1281,49 +1225,49 @@ FloatingWindow {
 
             SettingCard {
                 width: parent.width
-                title: L.t("WINDOWS")
+                title: L.own("WINDOWS")
                 kana: "動"
                 collapsible: false
 
                 SettingRow {
                     anchors.left: parent.left; anchors.right: parent.right
                     block: true
-                    label: L.t("Fullscreen")
+                    label: L.own("Fullscreen")
                     desc: win.conf.fullscreenMode === "hide"
-                        ? L.t("Hide the visible Miyabi surface while the active output is fullscreen. The reserve band stays stable when enabled below.")
-                        : L.t("Keep Miyabi visible above fullscreen windows.")
+                        ? L.own("Hide the visible Miyabi surface while the active output is fullscreen. The reserve band stays stable when enabled below.")
+                        : L.own("Keep Miyabi visible above fullscreen windows.")
                     source: "settings.json"
                     Seg {
                         anchors.left: parent.left; anchors.right: parent.right
-                        options: [L.t("Hide"), L.t("Keep visible")]
-                        current: win.conf.fullscreenMode === "show" ? L.t("Keep visible") : L.t("Hide")
-                        onChose: label => win.cfg.set("fullscreenMode", label === L.t("Keep visible") ? "show" : "hide")
+                        options: [L.own("Hide"), L.own("Keep visible")]
+                        current: win.conf.fullscreenMode === "show" ? L.own("Keep visible") : L.own("Hide")
+                        onChose: label => win.cfg.set("fullscreenMode", label === L.own("Keep visible") ? "show" : "hide")
                     }
                 }
 
                 SettingRow {
                     anchors.left: parent.left; anchors.right: parent.right
                     divider: true; block: true
-                    label: L.t("Window space")
+                    label: L.own("Window space")
                     desc: win.conf.reserveSpace
-                        ? L.t("Reserve the Miyabi band so tiled windows never sit underneath it.")
-                        : L.t("Overlay application geometry. Useful for fully floating or auto-managed desktop layouts.")
+                        ? L.own("Reserve the Miyabi band so tiled windows never sit underneath it.")
+                        : L.own("Overlay application geometry. Useful for fully floating or auto-managed desktop layouts.")
                     source: "settings.json"
                     Seg {
                         anchors.left: parent.left; anchors.right: parent.right
-                        options: [L.t("Reserve"), L.t("Overlay")]
-                        current: win.conf.reserveSpace ? L.t("Reserve") : L.t("Overlay")
-                        onChose: label => win.cfg.set("reserveSpace", label === L.t("Reserve"))
+                        options: [L.own("Reserve"), L.own("Overlay")]
+                        current: win.conf.reserveSpace ? L.own("Reserve") : L.own("Overlay")
+                        onChose: label => win.cfg.set("reserveSpace", label === L.own("Reserve"))
                     }
                 }
             }
 
             SettingCard {
                 width: parent.width
-                title: L.t("DEFAULT")
+                title: L.own("DEFAULT")
                 kana: "初期"
                 collapsible: false
-                ResetRow { which: "behavior"; what: L.t("Hide Miyabi for fullscreen windows and reserve compositor space for its edge band.") }
+                ResetRow { which: "behavior"; what: L.own("Hide Miyabi for fullscreen windows and reserve compositor space for its edge band.") }
             }
         }
     }
@@ -1338,51 +1282,51 @@ FloatingWindow {
 
             SettingCard {
                 width: parent.width
-                title: L.t("EDGE")
+                title: L.own("EDGE")
                 kana: "辺"
                 collapsible: false
 
                 SettingRow {
                     anchors.left: parent.left; anchors.right: parent.right
                     block: true
-                    label: L.t("Screen edge")
+                    label: L.own("Screen edge")
                     desc: (win.conf.edge === "left" || win.conf.edge === "right")
-                        ? L.t("Vertical Rail renderer. Text and plugins stay upright; Miyabi does not rotate a horizontal bar.")
-                        : L.t("Horizontal renderer on the selected edge.")
+                        ? L.own("Vertical Rail renderer. Text and plugins stay upright; Miyabi does not rotate a horizontal bar.")
+                        : L.own("Horizontal renderer on the selected edge.")
                     source: "settings.json"
                     Seg {
                         anchors.left: parent.left; anchors.right: parent.right
                         anchors.verticalCenter: parent.verticalCenter
-                        options: [L.t("Top"), L.t("Bottom"), L.t("Left"), L.t("Right")]
-                        current: win.conf.edge === "bottom" ? L.t("Bottom")
-                            : win.conf.edge === "left" ? L.t("Left")
-                            : win.conf.edge === "right" ? L.t("Right") : L.t("Top")
+                        options: [L.own("Top"), L.own("Bottom"), L.own("Left"), L.own("Right")]
+                        current: win.conf.edge === "bottom" ? L.own("Bottom")
+                            : win.conf.edge === "left" ? L.own("Left")
+                            : win.conf.edge === "right" ? L.own("Right") : L.own("Top")
                         onChose: label => win.cfg.set("edge",
-                            label === L.t("Bottom") ? "bottom" : label === L.t("Left") ? "left"
-                            : label === L.t("Right") ? "right" : "top")
+                            label === L.own("Bottom") ? "bottom" : label === L.own("Left") ? "left"
+                            : label === L.own("Right") ? "right" : "top")
                     }
                 }
 
                 SettingRow {
                     anchors.left: parent.left; anchors.right: parent.right
                     divider: true; block: true
-                    label: L.t("Alignment")
-                    desc: L.t("Where a shortened bar sits along its edge.")
+                    label: L.own("Alignment")
+                    desc: L.own("Where a shortened bar sits along its edge.")
                     source: "settings.json"
                     Seg {
                         anchors.left: parent.left; anchors.right: parent.right
                         anchors.verticalCenter: parent.verticalCenter
-                        options: [L.t("Start"), L.t("Centre"), L.t("End")]
-                        current: win.conf.align === "start" ? L.t("Start") : win.conf.align === "end" ? L.t("End") : L.t("Centre")
-                        onChose: label => win.cfg.set("align", label === L.t("Start") ? "start" : label === L.t("End") ? "end" : "center")
+                        options: [L.own("Start"), L.own("Centre"), L.own("End")]
+                        current: win.conf.align === "start" ? L.own("Start") : win.conf.align === "end" ? L.own("End") : L.own("Centre")
+                        onChose: label => win.cfg.set("align", label === L.own("Start") ? "start" : label === L.own("End") ? "end" : "center")
                     }
                 }
 
                 SettingRow {
                     anchors.left: parent.left; anchors.right: parent.right
                     divider: true
-                    label: L.t("Length")
-                    desc: L.t("Percentage of the usable screen edge occupied by Miyabi.")
+                    label: L.own("Length")
+                    desc: L.own("Percentage of the usable screen edge occupied by Miyabi.")
                     source: "settings.json"; unit: "%"; value: String(win.conf.length)
                     controlWidth: Math.min(240, Math.max(160, Math.round(parent.width * 0.34)))
                     Slid { anchors.fill: parent; from: 28; to: 100; value: win.conf.length; onModified: value => win.cfg.set("length", Math.round(value)) }
@@ -1391,8 +1335,8 @@ FloatingWindow {
                 SettingRow {
                     anchors.left: parent.left; anchors.right: parent.right
                     divider: true
-                    label: L.t("Lane spread")
-                    desc: L.t("0% packs the three lanes together using Island separation; 100% pushes them to the classic outer / centre / outer positions.")
+                    label: L.own("Lane spread")
+                    desc: L.own("0% packs the three lanes together using Island separation; 100% pushes them to the classic outer / centre / outer positions.")
                     source: "settings.json"; unit: "%"; value: String(Math.round(win.conf.laneSpread * 100))
                     controlWidth: Math.min(240, Math.max(160, Math.round(parent.width * 0.34)))
                     Slid { anchors.fill: parent; from: 0; to: 1; value: win.conf.laneSpread; onModified: value => win.cfg.set("laneSpread", Math.round(value * 100) / 100) }
@@ -1401,8 +1345,8 @@ FloatingWindow {
                 SettingRow {
                     anchors.left: parent.left; anchors.right: parent.right
                     divider: true
-                    label: L.t("Rail width")
-                    desc: L.t("Thickness of the native Left/Right renderer. Stored even while Miyabi is horizontal.")
+                    label: L.own("Rail width")
+                    desc: L.own("Thickness of the native Left/Right renderer. Stored even while Miyabi is horizontal.")
                     source: "settings.json"; unit: "px"; value: String(win.conf.railWidth)
                     controlWidth: Math.min(240, Math.max(160, Math.round(parent.width * 0.34)))
                     Slid { anchors.fill: parent; from: 44; to: 128; value: win.conf.railWidth; onModified: value => win.cfg.set("railWidth", Math.round(value)) }
@@ -1411,10 +1355,10 @@ FloatingWindow {
 
             SettingCard {
                 width: parent.width
-                title: L.t("DEFAULT")
+                title: L.own("DEFAULT")
                 kana: "初期"
                 collapsible: false
-                ResetRow { which: "geometry"; what: L.t("Return Miyabi to the top edge at full length, centred alignment and classic lane spread.") }
+                ResetRow { which: "geometry"; what: L.own("Return Miyabi to the top edge at full length, centred alignment and classic lane spread.") }
             }
         }
     }
@@ -1430,14 +1374,14 @@ FloatingWindow {
 
             SettingCard {
                 width: parent.width
-                title: L.t("SAVE CURRENT")
+                title: L.own("SAVE CURRENT")
                 kana: "保"
                 collapsible: false
                 SettingRow {
                     anchors.left: parent.left; anchors.right: parent.right
                     block: true
-                    label: L.t("Profile name")
-                    desc: L.t("Profiles store the entire Miyabi style document: geometry, modules, fonts, progress and future-compatible keys.")
+                    label: L.own("Profile name")
+                    desc: L.own("Profiles store the entire Miyabi style document: geometry, modules, fonts, progress and future-compatible keys.")
                     source: "profiles.json"
                     Row {
                         anchors.left: parent.left; anchors.right: parent.right
@@ -1451,7 +1395,7 @@ FloatingWindow {
                         }
                         Btn {
                             id: saveBtn
-                            text: L.t("SAVE")
+                            text: L.own("SAVE")
                             onAct: {
                                 if (profileStore.save(win.profileName))
                                     win.profileName = ""
@@ -1463,7 +1407,7 @@ FloatingWindow {
 
             SettingCard {
                 width: parent.width
-                title: L.t("MY PROFILES")
+                title: L.own("MY PROFILES")
                 kana: "型"
                 collapsible: false
 
@@ -1473,7 +1417,7 @@ FloatingWindow {
                     height: visible ? 58 : 0
                     Text {
                         anchors.centerIn: parent
-                        text: L.t("No saved profiles yet.")
+                        text: L.own("No saved profiles yet.")
                         color: PlatformStyle.Theme.onSurfaceVariant
                         font.family: Tokens.ui
                         font.pixelSize: Tokens.fSmall
@@ -1502,9 +1446,9 @@ FloatingWindow {
                             anchors.right: parent.right; anchors.rightMargin: Tokens.s4
                             anchors.verticalCenter: parent.verticalCenter
                             spacing: Tokens.s2
-                            Btn { text: L.t("APPLY"); onAct: profileStore.apply(profileRow.modelData) }
-                            Btn { text: L.t("UPDATE"); onAct: profileStore.save(profileRow.modelData) }
-                            Btn { text: L.t("DELETE"); onAct: profileStore.remove(profileRow.modelData) }
+                            Btn { text: L.own("APPLY"); onAct: profileStore.apply(profileRow.modelData) }
+                            Btn { text: L.own("UPDATE"); onAct: profileStore.save(profileRow.modelData) }
+                            Btn { text: L.own("DELETE"); onAct: profileStore.remove(profileRow.modelData) }
                         }
                     }
                 }
@@ -1522,13 +1466,13 @@ FloatingWindow {
 
             SettingCard {
                 width: parent.width
-                title: L.t("SCALE")
+                title: L.own("SCALE")
                 kana: "字"
 
                 SettingRow {
                     anchors.left: parent.left; anchors.right: parent.right
-                    label: L.t("Text scale")
-                    desc: L.t("Changes Miyabi type without changing the surface or icon geometry.")
+                    label: L.own("Text scale")
+                    desc: L.own("Changes Miyabi type without changing the surface or icon geometry.")
                     source: "settings.json"; unit: "%"; value: String(Math.round(win.conf.textScale * 100))
                     controlWidth: Math.min(240, Math.max(160, Math.round(parent.width * 0.34)))
                     Slid { anchors.fill: parent; from: 0.65; to: 1.8; value: win.conf.textScale; onModified: value => win.cfg.set("textScale", Math.round(value * 100) / 100) }
@@ -1536,8 +1480,8 @@ FloatingWindow {
                 SettingRow {
                     anchors.left: parent.left; anchors.right: parent.right
                     divider: true
-                    label: L.t("Icon scale")
-                    desc: L.t("Scales seals, stamps and iconography independently of text.")
+                    label: L.own("Icon scale")
+                    desc: L.own("Scales seals, stamps and iconography independently of text.")
                     source: "settings.json"; unit: "%"; value: String(Math.round(win.conf.iconScale * 100))
                     controlWidth: Math.min(240, Math.max(160, Math.round(parent.width * 0.34)))
                     Slid { anchors.fill: parent; from: 0.65; to: 1.8; value: win.conf.iconScale; onModified: value => win.cfg.set("iconScale", Math.round(value * 100) / 100) }
@@ -1546,7 +1490,7 @@ FloatingWindow {
 
             SettingCard {
                 width: parent.width
-                title: L.t("FAMILIES")
+                title: L.own("FAMILIES")
                 kana: "書"
                 collapsible: false
 
@@ -1563,8 +1507,8 @@ FloatingWindow {
                         anchors.left: parent.left; anchors.right: parent.right
                         divider: index > 0
                         block: true
-                        label: L.t(modelData.label)
-                        desc: L.t(modelData.desc)
+                        label: L.own(modelData.label)
+                        desc: L.own(modelData.desc)
                         source: "settings.json"
                         Field {
                             anchors.left: parent.left; anchors.right: parent.right
@@ -1577,10 +1521,10 @@ FloatingWindow {
             }
             SettingCard {
                 width: parent.width
-                title: L.t("DEFAULT")
+                title: L.own("DEFAULT")
                 kana: "初期"
                 collapsible: false
-                ResetRow { which: "typography"; what: L.t("Return font families and independent text/icon scaling to Miyabi defaults.") }
+                ResetRow { which: "typography"; what: L.own("Return font families and independent text/icon scaling to Miyabi defaults.") }
             }
 
         }
@@ -1603,7 +1547,7 @@ FloatingWindow {
 
             SettingCard {
                 width: parent.width
-                title: L.t("GAPS")
+                title: L.own("GAPS")
                 kana: "隙"
 
                 Repeater {
@@ -1614,8 +1558,8 @@ FloatingWindow {
                         anchors.left: parent.left; anchors.right: parent.right
                         divider: index > 0
                         controlWidth: 58
-                        label: L.t(modelData.label)
-                        desc: win.conf.floating ? L.t(modelData.desc) : L.t("Used while the bar floats.")
+                        label: L.own(modelData.label)
+                        desc: win.conf.floating ? L.own(modelData.desc) : L.own("Used while the bar floats.")
                         source: "settings.json"; unit: "px"
                         value: String(win.conf.gap[modelData.key])
                         enabled: win.conf.floating
@@ -1631,14 +1575,14 @@ FloatingWindow {
 
             SettingCard {
                 width: parent.width
-                title: L.t("RHYTHM")
+                title: L.own("RHYTHM")
                 kana: "間"
 
                 SettingRow {
                     anchors.left: parent.left; anchors.right: parent.right
                     controlWidth: 58
-                    label: L.t("Module gap")
-                    desc: L.t("Space between neighbouring modules inside a lane.")
+                    label: L.own("Module gap")
+                    desc: L.own("Space between neighbouring modules inside a lane.")
                     source: "settings.json"; unit: "px"; value: String(win.conf.moduleGap)
                     Step {
                         anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
@@ -1650,8 +1594,8 @@ FloatingWindow {
                     anchors.left: parent.left; anchors.right: parent.right
                     divider: true
                     controlWidth: 58
-                    label: L.t("Island padding")
-                    desc: L.t("Paper breathing room around each populated lane in Islands mode.")
+                    label: L.own("Island padding")
+                    desc: L.own("Paper breathing room around each populated lane in Islands mode.")
                     source: "settings.json"; unit: "px"; value: String(win.conf.islandPad)
                     Step {
                         anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
@@ -1663,8 +1607,8 @@ FloatingWindow {
                     anchors.left: parent.left; anchors.right: parent.right
                     divider: true
                     controlWidth: 58
-                    label: L.t("Island separation")
-                    desc: L.t("Gap between lanes when Lane spread is packed. Increasing spread progressively opens the layout toward the screen edges.")
+                    label: L.own("Island separation")
+                    desc: L.own("Gap between lanes when Lane spread is packed. Increasing spread progressively opens the layout toward the screen edges.")
                     source: "settings.json"; unit: "px"; value: String(win.conf.islandGap)
                     Step {
                         anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
@@ -1677,10 +1621,10 @@ FloatingWindow {
 
             SettingCard {
                 width: parent.width
-                title: L.t("DEFAULT")
+                title: L.own("DEFAULT")
                 kana: "初期"
                 collapsible: false
-                ResetRow { which: "spacing"; what: L.t("Return all four gaps to their shipped values.") }
+                ResetRow { which: "spacing"; what: L.own("Miyabi's own gaps: close to the edges of the screen.") }
             }
         }
     }
@@ -1708,8 +1652,8 @@ FloatingWindow {
             }
             function laneName(lane) {
                 const vertical = win.conf.edge === "left" || win.conf.edge === "right"
-                if (vertical) return lane === "left" ? L.t("TOP") : lane === "center" ? L.t("MIDDLE") : L.t("BOTTOM")
-                return lane === "left" ? L.t("LEFT") : lane === "center" ? L.t("CENTRE") : L.t("RIGHT")
+                if (vertical) return lane === "left" ? L.own("TOP") : lane === "center" ? L.own("MIDDLE") : L.own("BOTTOM")
+                return lane === "left" ? L.own("LEFT") : lane === "center" ? L.own("CENTRE") : L.own("RIGHT")
             }
             function previousLane(lane) {
                 const i = Schema.LANES.indexOf(lane)
@@ -1752,16 +1696,16 @@ FloatingWindow {
 
                             Rectangle { anchors.top: parent.top; width: parent.width; height: index > 0 ? 1 : 0; color: PlatformStyle.Theme.outlineVariant }
 
-                            Text {
+                            MiyabiIcon {
                                 id: kana
                                 anchors.left: parent.left
                                 anchors.leftMargin: Tokens.s4
                                 anchors.verticalCenter: parent.verticalCenter
                                 anchors.verticalCenterOffset: -28
-                                text: win.refKana(slot.ref)
-                                color: slot.ref.indexOf("ryoku:") === 0 ? PlatformStyle.Theme.primary : PlatformStyle.Theme.onSurface
-                                font.family: Tokens.jp
-                                font.pixelSize: 18
+                                text: win.refIcon(slot.ref)
+                                fill: 1
+                                color: win.pal.inkMuted
+                                font.pixelSize: 20
                             }
                             Column {
                                 anchors.left: kana.right
@@ -1863,19 +1807,19 @@ FloatingWindow {
                                 Column {
                                     width: Math.max(150, Math.floor((moduleFine.width - moduleFine.spacing * 2) * 0.38))
                                     spacing: 2
-                                    Text { text: L.t("SCALE") + "  " + Math.round(slot.options.scale * 100) + "%"; color: PlatformStyle.Theme.onSurfaceVariant; font.family: Tokens.mono; font.pixelSize: Tokens.fTiny; font.letterSpacing: Tokens.trackLabel }
+                                    Text { text: L.own("SCALE") + "  " + Math.round(slot.options.scale * 100) + "%"; color: PlatformStyle.Theme.onSurfaceVariant; font.family: Tokens.mono; font.pixelSize: Tokens.fTiny; font.letterSpacing: Tokens.trackLabel }
                                     Slid { width: parent.width; height: Tokens.ctlH; from: 0.6; to: 1.6; value: slot.options.scale; onModified: value => win.cfg.setModuleOption(slot.ref, "scale", Math.round(value * 100) / 100) }
                                 }
                                 Column {
                                     width: 118
                                     spacing: 2
-                                    Text { text: L.t("PADDING") + "  " + slot.options.padding; color: PlatformStyle.Theme.onSurfaceVariant; font.family: Tokens.mono; font.pixelSize: Tokens.fTiny; font.letterSpacing: Tokens.trackLabel }
+                                    Text { text: L.own("PADDING") + "  " + slot.options.padding; color: PlatformStyle.Theme.onSurfaceVariant; font.family: Tokens.mono; font.pixelSize: Tokens.fTiny; font.letterSpacing: Tokens.trackLabel }
                                     Step { from: 0; to: 20; value: slot.options.padding; onModified: value => win.cfg.setModuleOption(slot.ref, "padding", value) }
                                 }
                                 Column {
                                     width: Math.max(150, moduleFine.width - x)
                                     spacing: 2
-                                    Text { text: L.t("OPACITY") + "  " + Math.round(slot.options.opacity * 100) + "%"; color: PlatformStyle.Theme.onSurfaceVariant; font.family: Tokens.mono; font.pixelSize: Tokens.fTiny; font.letterSpacing: Tokens.trackLabel }
+                                    Text { text: L.own("OPACITY") + "  " + Math.round(slot.options.opacity * 100) + "%"; color: PlatformStyle.Theme.onSurfaceVariant; font.family: Tokens.mono; font.pixelSize: Tokens.fTiny; font.letterSpacing: Tokens.trackLabel }
                                     Slid { width: parent.width; height: Tokens.ctlH; from: 0.2; to: 1; value: slot.options.opacity; onModified: value => win.cfg.setModuleOption(slot.ref, "opacity", Math.round(value * 100) / 100) }
                                 }
                             }
@@ -1886,7 +1830,7 @@ FloatingWindow {
 
             Text {
                 width: parent.width
-                text: L.t("Every lane is real data now. The clock is no longer a pivot: move it, plugins, media, or anything else between LEFT / CENTRE / RIGHT. The palette button cycles each module through plain, paper, outline, accent and ghost treatments. The seal remains Miyabi's fixed brand anchor.")
+                text: L.own("In the centre lane the clock always holds the exact middle of the screen; the rest hangs off its sides. The palette button changes how a module is framed.")
                 color: PlatformStyle.Theme.onSurfaceVariant
                 font.family: Tokens.ui
                 font.pixelSize: Tokens.fSmall
@@ -1895,10 +1839,10 @@ FloatingWindow {
 
             SettingCard {
                 width: parent.width
-                title: L.t("DEFAULT")
+                title: L.own("DEFAULT")
                 kana: "初期"
                 collapsible: false
-                ResetRow { which: "modules"; what: L.t("Restore the shipped three-lane layout and module treatments.") }
+                ResetRow { which: "modules"; what: L.own("Miyabi's own arrangement: 設 on the left, the bell, the clock and the weather in the middle, batteries and volume on the right.") }
             }
         }
     }
@@ -1913,7 +1857,7 @@ FloatingWindow {
 
             SettingCard {
                 width: parent.width
-                title: L.t("RYOKU PLUGINS")
+                title: L.own("RYOKU PLUGINS")
                 kana: "拡"
                 collapsible: false
 
@@ -1935,7 +1879,7 @@ FloatingWindow {
                             divider: plug.index > 0
                             controlWidth: 54
                             label: String(plug.manifest.name || plug.pid)
-                            desc: String(plug.manifest.description || L.t("Native Ryoku top-bar plugin"))
+                            desc: String(plug.manifest.description || L.own("Native Ryoku top-bar plugin"))
                             source: "plugins.json"
                             Sw {
                                 anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
@@ -1975,7 +1919,7 @@ FloatingWindow {
                     width: parent.width - Tokens.s4 * 2
                     anchors.horizontalCenter: parent.horizontalCenter
                     visible: !win.pluginHost || win.pluginHost.barCapable.length === 0
-                    text: L.t("No installed plugin currently declares the topbarGlyph host.")
+                    text: L.own("No installed plugin currently declares the topbarGlyph host.")
                     color: PlatformStyle.Theme.onSurfaceVariant
                     font.family: Tokens.ui
                     font.pixelSize: Tokens.fSmall
@@ -1985,22 +1929,22 @@ FloatingWindow {
 
             SettingCard {
                 width: parent.width
-                title: L.t("OMARCHY COMPATIBILITY")
+                title: L.own("OMARCHY COMPATIBILITY")
                 kana: "互換"
                 collapsible: false
 
                 SettingRow {
                     anchors.left: parent.left; anchors.right: parent.right
-                    label: L.t("Adapter status")
-                    desc: L.t("Miyabi does not directly execute Omarchy bar-widget QML yet. Nomarchy's ABI injects a shell API, widget registry, app library, bar state and service proxies, so loading those files as ordinary QML would be unsafe and incomplete. The Miyabi layout namespace already reserves omarchy:<id> entries for the adapter without corrupting saved layouts.")
+                    label: L.own("Adapter status")
+                    desc: L.own("Miyabi does not directly execute Omarchy bar-widget QML yet. Nomarchy's ABI injects a shell API, widget registry, app library, bar state and service proxies, so loading those files as ordinary QML would be unsafe and incomplete. The Miyabi layout namespace already reserves omarchy:<id> entries for the adapter without corrupting saved layouts.")
                     source: "compat"
-                    value: L.t("PLANNED")
+                    value: L.own("PLANNED")
                 }
             }
 
             Text {
                 width: parent.width
-                text: L.t("Ryoku plugins are native here: their service, glyph, settings and optional panel use Ryoku.PluginKit. Omarchy support will be a real compatibility host, not a pretend Loader that happens to work for one widget and explodes on the next.")
+                text: L.own("Ryoku plugins are native here: their service, glyph, settings and optional panel use Ryoku.PluginKit. Omarchy support will be a real compatibility host, not a pretend Loader that happens to work for one widget and explodes on the next.")
                 color: PlatformStyle.Theme.onSurfaceVariant
                 font.family: Tokens.ui
                 font.pixelSize: Tokens.fSmall

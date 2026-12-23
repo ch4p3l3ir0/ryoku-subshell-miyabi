@@ -9,7 +9,7 @@ const { PT } = createRequire(import.meta.url)("../qml/Lang.js");
 const walk = d => fs.readdirSync(d, { withFileTypes: true }).flatMap(e => e.isDirectory() ? walk(path.join(d, e.name)) : [path.join(d, e.name)]);
 const missing = new Set();
 for (const f of walk(qml).filter(f => f.endsWith(".qml")))
-  for (const m of fs.readFileSync(f, "utf8").matchAll(/L\.t\("((?:[^"\\]|\\.)*)"\)/g))
+  for (const m of fs.readFileSync(f, "utf8").matchAll(/L\.(?:t|own)\("((?:[^"\\]|\\.)*)"\)/g))
     if (!(m[1] in PT) && m[1] !== "MIYABI") missing.add(m[1]);
 assert.deepEqual([...missing], []);
 for (const f of ["BarSurface.qml", "RailSurface.qml"])

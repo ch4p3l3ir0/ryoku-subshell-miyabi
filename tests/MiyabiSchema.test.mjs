@@ -3,15 +3,15 @@ import assert from "node:assert/strict";
 const S = createRequire(import.meta.url)("../qml/MiyabiSchema.js");
 
 const shipped = {
-  left: ["workspaces", "title"],
-  center: ["clock", "weather"],
-  right: ["media", "tray", "status", "indicators", "notifications", "quick"]
+  left: ["quick", "workspaces", "title"],
+  center: ["notifications", "clock", "weather"],
+  right: ["media", "tray", "status", "indicators"]
 };
 
 for (const raw of [undefined, null, [], "x", 5, {}]) {
   const c = S.normalize(raw);
-  assert.equal(c.opacity, 0.77);
-  assert.equal(c.height, 38);
+  assert.equal(c.opacity, 0.76);
+  assert.equal(c.height, 31);
   assert.equal(c.layout, "strip");
   assert.equal(c.edge, "top");
   assert.equal(c.align, "center");
@@ -23,7 +23,7 @@ for (const raw of [undefined, null, [], "x", 5, {}]) {
   assert.equal(c.borderWidth, 1);
   assert.equal(c.borderOpacity, 1);
   assert.equal(c.railWidth, 64);
-  assert.deepEqual(c.gap, { top: 4, bottom: 0, left: 24, right: 24 });
+  assert.deepEqual(c.gap, { top: 4, bottom: 0, left: 4, right: 4 });
   assert.deepEqual(c.lanes, shipped);
   assert.deepEqual(c.hidden, []);
   assert.deepEqual(c.moduleStyles, {});
@@ -52,9 +52,9 @@ c = S.normalize({ modules: { lanes: {
   center: ["clock", "ryoku:weather"],
   right: ["media"]
 }}});
-assert.deepEqual(c.lanes.left, ["status", "ryoku:weather", "workspaces", "title"]);
-assert.deepEqual(c.lanes.center, ["clock", "weather"]);
-assert.deepEqual(c.lanes.right, ["media", "tray", "indicators", "notifications", "quick"]);
+assert.deepEqual(c.lanes.left, ["status", "ryoku:weather", "quick", "workspaces", "title"]);
+assert.deepEqual(c.lanes.center, ["notifications", "clock", "weather"]);
+assert.deepEqual(c.lanes.right, ["media", "tray", "indicators"]);
 assert.equal(new Set(S.flattenLanes(c.lanes)).size, S.flattenLanes(c.lanes).length);
 
 // Namespaced plugin refs are stable layout entries. Garbage is not.
@@ -66,7 +66,7 @@ assert.equal(S.moduleRefValid("ryoku:Bad"), false);
 // Place/reorder across lanes.
 let r = S.withPlaced({}, "clock", "right", 1);
 c = S.normalize(r);
-assert.deepEqual(c.lanes.center, ["weather"]);
+assert.deepEqual(c.lanes.center, ["notifications", "weather"]);
 assert.equal(c.lanes.right[1], "clock");
 r = S.withPlaced(r, "workspaces", "center", 0);
 c = S.normalize(r);
@@ -108,15 +108,15 @@ assert.deepEqual(z.left.slice(0, 2), ["clock", "workspaces"]);
 assert.equal(z.clock, true);
 z = S.zones(S.normalize({ showClock: false, showDate: false, modules: { lanes: shipped } }));
 assert.equal(z.clock, false);
-assert.deepEqual(z.center, ["weather"]);
+assert.deepEqual(z.center, ["notifications", "weather"]);
 
 // The shipped theme is the original Miyabi continuous floating strip.
 let dflt = S.defaults();
 assert.equal(dflt.layout, "strip");
-assert.equal(dflt.opacity, 0.77);
-assert.equal(dflt.height, 38);
+assert.equal(dflt.opacity, 0.76);
+assert.equal(dflt.height, 31);
 assert.equal(dflt.shape, "rounded");
-assert.deepEqual(dflt.gap, { top: 4, bottom: 0, left: 24, right: 24 });
+assert.deepEqual(dflt.gap, { top: 4, bottom: 0, left: 4, right: 4 });
 assert.equal(dflt.scale, 0.95);
 assert.equal(S.PRESETS[0].id, "default");
 
@@ -132,8 +132,8 @@ r = S.withPreset({
 }, "default");
 c = S.normalize(r);
 assert.equal(c.layout, "strip");
-assert.equal(c.opacity, 0.77);
-assert.equal(c.height, 38);
+assert.equal(c.opacity, 0.76);
+assert.equal(c.height, 31);
 assert.equal(c.shape, "rounded");
 assert.equal(c.scale, 0.95);
 assert.equal(c.textScale, 1);
@@ -203,7 +203,7 @@ assert.equal(c.progressThickness, 8);
 assert.equal(c.progressOpacity, 0.1);
 assert.equal(c.fullscreenMode, "hide");
 assert.equal(c.reserveSpace, false);
-assert.deepEqual(c.gap, { top: 0, bottom: 64, left: 13, right: 24 });
+assert.deepEqual(c.gap, { top: 0, bottom: 64, left: 13, right: 4 });
 
 // Edits never mutate input and preserve unrelated legacy keys.
 const raw = { hours: "24h", sealGlyph: "漢", custom: { a: 1 } };
@@ -249,7 +249,16 @@ console.log("MiyabiSchema: all assertions passed");
 // next to Now playing, and the old arrangement is otherwise untouched.
 assert.ok(S.MODULES.some((m) => m.id === "tray"));
 c = S.normalize({ modules: { lanes: { left: ["workspaces", "title"], center: ["clock"], right: ["status", "media", "quick"] } } });
-assert.deepEqual(c.lanes.right, ["status", "media", "tray", "quick", "indicators", "notifications"]);
+assert.deepEqual(c.lanes.right, ["status", "media", "tray", "quick", "indicators"]);
 c = S.normalize({ modules: { lanes: { left: ["tray", "workspaces", "title"], center: ["clock"], right: ["media", "status", "indicators", "notifications", "quick"] } } });
 assert.deepEqual(c.lanes.left, ["tray", "workspaces", "title"]);
 assert.equal(S.flattenLanes(c.lanes).filter((id) => id === "tray").length, 1);
+
+// Every reset lands on Miyabi's own arrangement, never on an older one.
+for (const page of ["modules", "appearance", "spacing", "clock", "all"]) {
+  const after = S.normalize(S.withoutMiyabi({ height: 60, showDate: true, gap: { left: 40 }, modules: { lanes: { left: ["clock"], center: [], right: ["quick"] } } }, page));
+  if (page === "modules" || page === "all") assert.deepEqual(after.lanes, shipped);
+  if (page === "appearance" || page === "all") assert.equal(after.height, 31);
+  if (page === "spacing" || page === "all") assert.equal(after.gap.left, 4);
+  if (page === "clock" || page === "all") assert.equal(after.showDate, false);
+}

@@ -64,6 +64,27 @@ var PT = {
 "What Miyabi’s clock module shows wherever you place it: the time, the date, and how each is written.": "O que o relógio mostra, em qualquer lugar da barra: a hora, a data e o formato de cada uma.",
 "Choose which controls the quick settings menu offers. Open the menu with the movable 設 module on the bar.": "Escolha o que aparece nos ajustes rápidos. Eles abrem pelo 設 na barra.",
 "Screen gaps, module rhythm, island padding and the separation between independent surfaces.": "Distância das bordas da tela, espaço entre os módulos e separação entre as ilhas.",
+// hub: Miyabi's own pages
+"Position": "Posição", "MIYABI / POSITION": "MIYABI / POSIÇÃO", "Fonts": "Fontes", "BASED ON KARUMA, BY": "BASEADO NO KARUMA, DE",
+"How the bar looks: size, opacity, shape, borders and motion.": "A aparência da barra: tamanho, opacidade, forma, bordas e movimento.",
+"What is on the bar and where. Move a module between lanes, reorder it or hide it.": "O que há na barra e onde. Mova, reordene ou esconda cada módulo.",
+"What the quick settings panel shows. It opens from 設 on the bar and with Super+Escape.": "O que aparece nos ajustes rápidos. Eles abrem pelo 設 e com Super+Esc.",
+"The time and the date, and how each is written.": "A hora e a data, e o formato de cada uma.",
+"Which edge the bar sits on, how long it is and how it lines up.": "Em que borda a barra fica, o comprimento e o alinhamento.",
+"The gaps around the bar and the room between modules.": "As distâncias em volta da barra e entre os módulos.",
+"The thin line that follows the day or the music.": "A linha fina que acompanha o dia ou a música.",
+"What the bar does with fullscreen windows and with the space around it.": "O que a barra faz com a tela cheia e com o espaço em volta.",
+"The typefaces, and the size of text and icons.": "As fontes e o tamanho de textos e ícones.",
+"Ryoku plugins that can sit on the bar.": "Plugins do Ryoku que podem ficar na barra.",
+"Save the whole setup under a name and switch between setups.": "Salve a configuração toda com um nome e troque quando quiser.",
+"In the centre lane the clock always holds the exact middle of the screen; the rest hangs off its sides. The palette button changes how a module is framed.": "Na faixa do centro, o relógio fica sempre no meio exato da tela. O botão da paleta muda a moldura do módulo.",
+"Miyabi's own arrangement: 設 on the left, the bell, the clock and the weather in the middle, batteries and volume on the right.": "A disposição do Miyabi: 設 à esquerda; sino, relógio e clima no meio; baterias e volume à direita.",
+"Miyabi's own size, opacity and rounded floating strip, kanji workspaces, animations on.": "Tamanho, opacidade e forma do Miyabi, áreas em kanji e animações ligadas.",
+"The time alone, on a 12-hour clock.": "Só a hora, em 12 horas.", "Miyabi's own gaps: close to the edges of the screen.": "As distâncias do Miyabi: perto das bordas da tela.",
+"A control with no hardware behind it, such as Bluetooth without an adapter, stays out on its own. Right-click 設 to come back to this window.": "Um controle sem equipamento, como Bluetooth sem adaptador, some sozinho. O botão direito no 設 traz esta janela de volta.",
+"How tall the bar is. A bar on the side has its own width, under Position.": "A altura da barra. Na lateral, a largura fica em Posição.",
+"Output level, mute and the device in use.": "Nível, mudo e dispositivo de saída.", "Laptop screens and external monitors that allow it.": "Telas de notebook e monitores externos compatíveis.", "Input level, mute and the device in use.": "Nível, mudo e dispositivo de entrada.",
+"Everything as Miyabi was designed.": "Tudo como o Miyabi foi pensado.",
 // hub: words
 "12-hour": "12 horas", "24-hour": "24 horas", "Accent": "Destaque", "Adapter status": "Estado do adaptador", "Alignment": "Alinhamento", "Animations": "Animações",
 "APPLY": "APLICAR", "Automatic": "Automático", "Background opacity": "Opacidade do fundo", "BAR": "BARRA", "BAR SETTINGS": "AJUSTES DA BARRA", "Bar size": "Tamanho da barra",
@@ -165,4 +186,10 @@ function t(text) {
     var own = PT[text];
     return own === undefined ? text : own;
 }
-if (typeof module !== "undefined" && module.exports) module.exports = { PT: PT, t: t };
+// For the settings window. Ryoku's controls look every label up in Ryoku's own
+// dictionary, which knows only some of them and mixed two languages on a page;
+// an invisible mark at the end keeps them as written.
+function own(text) {
+    return t(text) + "\u200B";
+}
+if (typeof module !== "undefined" && module.exports) module.exports = { PT: PT, t: t, own: own };

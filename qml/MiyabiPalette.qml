@@ -97,7 +97,7 @@ Item {
     readonly property string hours: String(style.hours || "12h")
     readonly property int barHeight: conf.height
     readonly property real typeScale: ({ small: 0.9, regular: 1, large: 1.15 })[String(style.typeSize || "regular")] || 1
-    readonly property bool allIndicators: String(style.indicators || "all") !== "active"
+    readonly property bool allIndicators: String(style.indicators || "active") !== "active"
     readonly property bool still: Platform.Motion.reduce || String(style.motion || "paper") === "still"
     // Everything that moves asks this, so the Animations switch reaches the whole bar,
     // its pop-ups and the hub at once. Off means every change lands immediately.

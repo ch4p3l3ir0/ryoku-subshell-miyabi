@@ -54,6 +54,7 @@ Item {
     property bool keepAwake: false
     // Miyabi's configuration hub (MiyabiHub.qml), owned by the primary Scene.
     property bool hubOpen: false
+    property string hubPage: "appearance"
     // Wi-Fi radio (nmcli): true / false, or null when NetworkManager does not say.
     property var wifiRadio: null
     // The newest brightness the quick settings slider asked for, not yet sent (-1: none).
@@ -98,6 +99,9 @@ Item {
                 IpcHandler {
                     target: "miyabi"
                     function openSettings(): void { root.hubOpen = true; }
+                    // one page: appearance, modules, quick, clock, geometry, spacing...
+                    function settings(page: string): void { root.hubPage = page; root.hubOpen = true; }
+                    function closeSettings(): void { root.hubOpen = false; }
                     function devices(): void { root.openDevices(""); }
                     function weather(): void { root.toggleSheet("weather", ""); }
                     function gameMode(): void { Shell.Toggles.toggleGame(); }
@@ -1001,6 +1005,7 @@ Item {
         sourceComponent: Component {
             MiyabiHub {
                 pal: hp
+                section: root.hubPage
                 media: root.mediaInfo
                 pluginHost: miyabiPlugins
                 onCloseRequested: root.hubOpen = false

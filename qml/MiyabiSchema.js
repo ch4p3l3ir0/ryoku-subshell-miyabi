@@ -46,11 +46,11 @@ var MODULES = [
 // (brightness on a desktop, Bluetooth with no adapter) is left out of the menu
 // on its own; this list is only what the user chose to hide.
 var QUICK = [
-    { id: "volume", label: "Volume", desc: "Output level and mute.", kana: "音" },
-    { id: "brightness", label: "Brightness", desc: "Screen backlight. Laptops and other backlit panels only.", kana: "光" },
+    { id: "volume", label: "Volume", desc: "Output level, mute and the device in use.", kana: "音" },
+    { id: "brightness", label: "Brightness", desc: "Laptop screens and external monitors that allow it.", kana: "光" },
     { id: "wifi", label: "Wi-Fi", desc: "Switch the wireless radio on or off.", kana: "網" },
     { id: "bluetooth", label: "Bluetooth", desc: "Switch the adapter on or off.", kana: "双" },
-    { id: "mic", label: "Microphone", desc: "Mute or unmute the default input.", kana: "声" },
+    { id: "mic", label: "Microphone", desc: "Input level, mute and the device in use.", kana: "声" },
     { id: "awake", label: "Stay awake", desc: "Keep the machine from idling or sleeping.", kana: "目" },
     { id: "night", label: "Night light", desc: "Warmer colours for the evening.", kana: "夜" },
     { id: "dnd", label: "Do not disturb", desc: "Hold notifications back.", kana: "静" },
@@ -106,7 +106,7 @@ var DATE_PRESETS = ["ddd|dd MMM", "ddd dd MMM", "dd/MM/yyyy", "MM/dd/yyyy", "yyy
 var DATE_MAX = 32;
 
 var PRESETS = [
-    { id: "default", label: "Default", desc: "The original Miyabi look on the current feature set." },
+    { id: "default", label: "Default", desc: "Everything as Miyabi was designed." },
     { id: "minimal", label: "Minimal", desc: "Workspaces, clock, status and quick settings only." },
     { id: "media", label: "Media", desc: "Now playing shares centre stage with the clock." },
     { id: "dense", label: "Dense", desc: "A compact continuous strip for small displays." },
@@ -118,9 +118,9 @@ var DEFAULT_ORDER = MODULES.map(function (m) { return m.id; });
 var LANES = ["left", "center", "right"];
 var MODULE_STYLES = ["plain", "paper", "outline", "accent", "ghost"];
 var DEFAULT_LANES = {
-    left: ["workspaces", "title"],
-    center: ["clock", "weather"],
-    right: ["media", "tray", "status", "indicators", "notifications", "quick"]
+    left: ["quick", "workspaces", "title"],
+    center: ["notifications", "clock", "weather"],
+    right: ["media", "tray", "status", "indicators"]
 };
 
 function isObject(v) { return v !== null && typeof v === "object" && !Array.isArray(v); }
@@ -141,7 +141,7 @@ function moduleRefValid(id) { return moduleKnown(String(id)) || isPluginRef(Stri
 // Where a built-in that an older config predates belongs in `rows`: straight
 // after its nearest shipped predecessor, else before its nearest shipped
 // successor, else at the end. Nothing the user arranged is moved.
-var SLOTTED_BUILTINS = ["tray", "weather"];
+var SLOTTED_BUILTINS = ["tray", "weather", "notifications", "quick"];
 
 function slotFor(rows, shipped, index) {
     // Built-ins that predate this rule keep their historical "append" behaviour.
@@ -186,7 +186,9 @@ function lanesFromLegacyOrder(value) {
 // are installed or absent, so temporarily disabling a plugin never destroys the
 // user's chosen lane/order. Unknown junk and duplicates are dropped.
 function normalizeLanes(value, legacyOrder) {
-    var src = isObject(value) ? copyLanes(value) : lanesFromLegacyOrder(legacyOrder);
+    // No saved arrangement (new, or just reset): Miyabi's own.
+    var src = isObject(value) ? copyLanes(value)
+        : Array.isArray(legacyOrder) && legacyOrder.length ? lanesFromLegacyOrder(legacyOrder) : copyLanes(DEFAULT_LANES);
     var out = { left: [], center: [], right: [] };
     var seen = [];
     for (var i = 0; i < LANES.length; ++i) {
@@ -305,8 +307,8 @@ function splitDate(value) {
 
 function defaults() {
     return {
-        opacity: 0.77,
-        height: 38,
+        opacity: 0.76,
+        height: 31,
         layout: "strip",
         edge: "top",
         align: "center",
@@ -318,7 +320,7 @@ function defaults() {
         borderWidth: 1,
         borderOpacity: 1,
         railWidth: 64,
-        gap: { top: 4, bottom: 0, left: 24, right: 24 },
+        gap: { top: 4, bottom: 0, left: 4, right: 4 },
         lanes: copyLanes(DEFAULT_LANES),
         hidden: [],
         moduleStyles: {},
@@ -333,7 +335,7 @@ function defaults() {
         animations: true,
         hours: "12h",
         showClock: true,
-        showDate: true,
+        showDate: false,
         dateFormat: DEFAULT_DATE,
         indicator: "daily",
         progressStyle: "track",
@@ -389,7 +391,7 @@ function normalize(raw) {
         animations: String(r.motion) !== "still",
         hours: r.hours === "24h" ? "24h" : "12h",
         showClock: r.showClock !== false,
-        showDate: r.showDate !== false,
+        showDate: r.showDate === true,
         dateFormat: normalizeDate(r.dateFormat),
         indicator: INDICATORS.indexOf(String(r.indicator)) >= 0 ? String(r.indicator) : d.indicator,
         progressStyle: PROGRESS_STYLES.indexOf(String(r.progressStyle)) >= 0 ? String(r.progressStyle) : d.progressStyle,
@@ -546,7 +548,7 @@ function withPreset(raw, id) {
         hidden = hidden.concat(["title", "media", "tray", "indicators", "notifications"]);
         out.layout = "islands"; out.floating = true; out.scale = 0.92; out.moduleGap = 10; out.islandPad = 7; out.islandGap = 14; out.laneSpread = 0.72;
     } else if (id === "media") {
-        lanes = { left: ["workspaces", "title"], center: ["media", "clock"], right: ["tray", "status", "indicators", "notifications", "quick"] };
+        lanes = { left: ["quick", "workspaces", "title"], center: ["media", "clock", "weather"], right: ["tray", "status", "indicators", "notifications"] };
         styles.media = "paper";
         out.layout = "islands"; out.floating = true; out.scale = 0.95; out.moduleGap = 12; out.islandPad = 9; out.islandGap = 16; out.laneSpread = 0.82;
     } else if (id === "dense") {
@@ -556,8 +558,8 @@ function withPreset(raw, id) {
         // Original Miyabi visual recipe, translated onto the current renderer.
         // New capabilities stay available, but the shipped look remains the
         // continuous floating paper strip Miyabi started with.
-        out.opacity = 0.77;
-        out.height = 38;
+        out.opacity = 0.76;
+        out.height = 31;
         out.layout = "strip";
         out.edge = "top";
         out.align = "center";
@@ -569,7 +571,7 @@ function withPreset(raw, id) {
         out.borderWidth = 1;
         out.borderOpacity = 1;
         out.railWidth = 64;
-        out.gap = { top: 4, bottom: 0, left: 24, right: 24 };
+        out.gap = { top: 4, bottom: 0, left: 4, right: 4 };
         out.moduleGap = 14;
         out.islandPad = 8;
         out.islandGap = 16;
@@ -580,7 +582,7 @@ function withPreset(raw, id) {
         delete out.motion;
         out.hours = "12h";
         out.showClock = true;
-        out.showDate = true;
+        out.showDate = false;
         out.dateFormat = DEFAULT_DATE;
         out.indicator = "daily";
         // Keep the improved theme-aware progress treatment from current Miyabi.
