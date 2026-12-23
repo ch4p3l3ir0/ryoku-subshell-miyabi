@@ -86,3 +86,35 @@ function kata(fg, bg) {
     sunk: light ? mix(fg, bg, 0.025) : mix("#000000", bg, 0.45)
   }
 }
+
+// ---- the bar without its paper: ink straight on the wallpaper.
+// `levels` are the lightnesses (L*, 0..100) of the wallpaper cells under the bar.
+function greyOf(lstar) {
+  var l = Math.max(0, Math.min(100, Number(lstar) || 0))
+  var y = l > 8 ? Math.pow((l + 16) / 116, 3) : l / 903.3
+  return y <= 0.0031308 ? y * 12.92 : 1.055 * Math.pow(y, 1 / 2.4) - 0.055
+}
+function greyHex(g) { return rgbToHex([g * 255, g * 255, g * 255]) }
+
+// Light or dark ink, whichever needs less help, and how much paper each cell
+// still needs for that ink to be read (0 = none at all).
+// { ink, paper, under: what the ink ends up on, veil: [alpha per cell] }
+function onWallpaper(levels) {
+  var TARGET = 6
+  function plan(ink, paper) {
+    var p = hexToRgb(paper)[0] / 255, sum = 0, worst = paper, low = 99
+    var veil = levels.map(function(l) {
+      var g = greyOf(l), a = 0
+      while (a < 0.95 && contrast(ink, greyHex(g * (1 - a) + p * a)) < TARGET) a += 0.02
+      a = Math.round(a * 100) / 100
+      sum += a
+      var under = greyHex(g * (1 - a) + p * a), c = contrast(ink, under)
+      if (c < low) { low = c; worst = under }
+      return a
+    })
+    return { ink: ink, paper: paper, under: worst, veil: veil, sum: sum }
+  }
+  var light = plan("#ffffff", "#0b0b0d"), dark = plan("#141416", "#fafafa")
+  return dark.sum < light.sum ? dark : light
+}
+if (typeof module !== "undefined" && module.exports) module.exports = { onWallpaper: onWallpaper, greyOf: greyOf, contrast: contrast }

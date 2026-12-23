@@ -172,7 +172,18 @@ var PT = {
 "Dashes": "Traços", "Minimal bars; the live one stretches.": "Barrinhas; a atual é maior.", "Dots": "Pontos", "Compact pips; the live one is solid.": "Pontinhos; o atual é cheio.",
 "Minimal": "Mínimo", "Workspaces, clock, status and quick settings only.": "Só áreas, relógio, estado e ajustes rápidos.", "Now playing shares centre stage with the clock.": "A música divide o centro com o relógio.",
 "Dense": "Denso", "A compact continuous strip for small displays.": "Barra compacta para telas pequenas.", "Rail": "Lateral", "A vertical right-edge rail with compact native modules.": "Barra vertical compacta na borda direita.",
-"The original Miyabi look on the current feature set.": "O visual original."
+"The original Miyabi look on the current feature set.": "O visual original.",
+// pop-ups, countdown, capture, holidays
+"MUTE": "MUDO", "Updates": "Atualizações", "Timer": "Temporizador", "Focus": "Foco", "Rest": "Pausa", "Long rest": "Pausa longa",
+"Time is up": "Tempo esgotado", "Pomodoro finished": "Pomodoro concluído", "Remind me of… (optional)": "Me lembrar de… (opcional)",
+"PAUSE": "PAUSAR", "RESUME": "CONTINUAR", "STOP": "PARAR",
+"PICTURE": "PRINT", "RECORD": "GRAVAR", "TEXT": "TEXTO", "COLOUR": "COR",
+"Capture": "Captura", "Picture, recording, text, QR code and colour, off the screen.": "Print, gravação, texto, QR code e cor, direto da tela.",
+"No background": "Sem fundo", "The ink goes straight on the wallpaper and turns light or dark to suit it. Shade is left only where it could not be read.": "A tinta vai direto sobre o papel de parede e fica clara ou escura conforme ele. Só sobra sombra onde não daria para ler.",
+"Music wave": "Onda da música", "A line of ink that moves under the song's name. Gone in silence, and when the progress line is drawn there.": "Uma linha de tinta que se move sob o nome da música. Some no silêncio e quando a linha de progresso fica ali.",
+"New Year's Day": "Ano-Novo", "Carnival": "Carnaval", "Good Friday": "Sexta-feira Santa", "Easter Sunday": "Páscoa", "Tiradentes": "Tiradentes",
+"Labour Day": "Dia do Trabalho", "Corpus Christi": "Corpus Christi", "Independence Day": "Independência do Brasil", "Our Lady of Aparecida": "N. Sra. Aparecida",
+"All Souls' Day": "Finados", "Republic Proclamation Day": "Proclamação da República", "Black Awareness Day": "Consciência Negra", "Christmas Day": "Natal"
 };
 
 function portuguese() {

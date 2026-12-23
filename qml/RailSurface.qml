@@ -35,6 +35,9 @@ Item {
     property var brightness: null
     property var notifications: []
     property var indicators: []
+    // The countdown (MiyabiTimer), shown beside the time while it runs.
+    property var timer: null
+    readonly property bool counting: timer !== null && timer.running
     property bool quickOpen: false
     property var pluginHost: null
     property string screenName: ""
@@ -142,10 +145,16 @@ Item {
         anchors.fill: parent
         visible: !root.islands
         radius: root.corner
-        color: root.pal.alpha(root.pal.paper, root.pal.barOpacity)
+        color: root.pal.bare ? "transparent" : root.pal.alpha(root.pal.paper, root.pal.barOpacity)
         border.width: root.pal.floating ? root.pal.borderWidth : 0
         border.color: root.pal.alpha(root.pal.line, root.pal.borderOpacity)
         antialiasing: true
+    }
+
+    Veil {
+        anchors.fill: parent
+        visible: root.pal.bare !== null && !root.islands
+        bare: root.pal.bare; vertical: true; radius: root.corner
     }
 
     Column {
@@ -209,11 +218,12 @@ Item {
             x: modelData.x; y: modelData.y; width: modelData.width; height: modelData.height
             visible: modelData.visible && modelData.height > 0
             radius: root.corner
-            color: root.pal.alpha(root.pal.paper, root.pal.barOpacity)
+            color: root.pal.bare ? "transparent" : root.pal.alpha(root.pal.paper, root.pal.barOpacity)
             border.width: root.pal.borderWidth
             border.color: root.pal.alpha(root.pal.line, root.pal.borderOpacity)
             antialiasing: true
             z: -1
+            Veil { anchors.fill: parent; visible: root.pal.bare !== null; bare: root.pal.bare; vertical: true; radius: root.corner; from: parent.y / Math.max(1, root.height); to: (parent.y + parent.height) / Math.max(1, root.height) }
         }
     }
 
@@ -355,7 +365,7 @@ Item {
         id: cClock
         Item {
             property string moduleId: "clock"
-            readonly property bool shown: root.pal.showTime || root.pal.showDate
+            readonly property bool shown: root.pal.showTime || root.pal.showDate || root.counting
             implicitHeight: shown ? clockCol.implicitHeight + root.px(6) : 0
             width: parent ? parent.width : root.width
             Column {
@@ -375,6 +385,14 @@ Item {
                     anchors.horizontalCenter: parent.horizontalCenter
                     text: Qt.formatDate(root.now, Schema.splitDate(root.pal.dateFormat).top).toUpperCase()
                     color: root.pal.inkMuted
+                    font.family: root.pal.mono
+                    font.pixelSize: root.labelPx
+                }
+                Text {
+                    visible: root.counting
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    text: root.counting ? root.timer.text : ""
+                    color: root.counting && root.timer.paused ? root.pal.inkMuted : root.pal.seal
                     font.family: root.pal.mono
                     font.pixelSize: root.labelPx
                 }
@@ -604,6 +622,7 @@ Item {
                         anchors.horizontalCenter: parent.horizontalCenter
                         radius: root.controlRadius(width, height)
                         color: modelData.red ? root.pal.seal : root.pal.bone
+                        opacity: modelData.on === false ? 0.4 : 1
                         Text { anchors.centerIn: parent; text: ind.modelData.glyph; color: ind.modelData.red ? root.pal.onSeal : root.pal.boneInk; font.family: root.pal.jp; font.pixelSize: root.labelPx }
                         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.indicatorAction(String(ind.modelData.key), "click") }
                     }

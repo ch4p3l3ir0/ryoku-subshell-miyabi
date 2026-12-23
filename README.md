@@ -10,7 +10,14 @@ A personal paper-and-ink bar for Ryoku on niri. The name means refined elegance.
 - The clock on the exact middle of the screen, the weather beside it.
 - Batteries of wireless devices as kanji and a percentage, with no other app running.
 - Quick settings show how much of a Claude plan is used (5 hours and week), through
-  Ryoku's own collector and Claude Code's login; hidden without them.
+  Ryoku's own collector and Claude Code's login; hidden without them. From 80 % on, 知
+  appears in the bar; for that the figures are asked for every 15 minutes.
+- Quick settings also take a picture, a recording, text, a QR code or a colour off the screen.
+- The clock's sheet has the country's public holidays, a countdown with a note, and a pomodoro;
+  the time left stands beside the clock.
+- A line of ink moves under the song's name while it plays. 新 appears when Ryoku announces updates.
+- Its own volume and brightness pop-up and notification cards.
+- Optional: no background, with ink that turns light or dark to suit the wallpaper.
 - A tray that is always open; left and right click both open an app's menu.
 - Sheets that open at the button you click.
 
@@ -18,7 +25,9 @@ A personal paper-and-ink bar for Ryoku on niri. The name means refined elegance.
 
 - 設 opens quick settings; a right click on it opens the bar's own settings.
 - Click the weather, the clock, a battery, the network or the volume for its sheet.
-- `ryoku-shell ipc call miyabi devices | weather | sound | network | notifications | openSettings`
+- `ryoku-shell ipc call miyabi devices | weather | sound | network | notifications | calendar | quick | openSettings`
+- `ryoku-shell ipc call miyabi timer 25` starts a countdown, `timer 0` stops it, `pomodoro` starts one.
+- The pop-up and the cards are picked in Ryoku Settings, under Notifications, or with the Miyabi preset.
 
 ## Install
 

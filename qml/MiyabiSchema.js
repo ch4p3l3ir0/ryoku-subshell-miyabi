@@ -55,6 +55,7 @@ var QUICK = [
     { id: "night", label: "Night light", desc: "Warmer colours for the evening.", kana: "夜" },
     { id: "dnd", label: "Do not disturb", desc: "Hold notifications back.", kana: "静" },
     { id: "game", label: "Game mode", desc: "Ryoku's game mode.", kana: "遊" },
+    { id: "capture", label: "Capture", desc: "Picture, recording, text, QR code and colour, off the screen.", kana: "写" },
     { id: "settings", label: "Settings", desc: "Opens Ryoku Settings.", kana: "調" },
     { id: "vitals", label: "System figures", desc: "Processor, graphics, memory, temperature and disk, as plain numbers.", kana: "体" },
     { id: "ai", label: "Claude usage", desc: "The 5 hour and weekly limits of a Claude plan. Reads them with Claude Code's login; hidden without it.", kana: "知" },
@@ -309,6 +310,7 @@ function splitDate(value) {
 function defaults() {
     return {
         opacity: 0.76,
+        bareBar: false,
         height: 31,
         layout: "strip",
         edge: "top",
@@ -343,6 +345,7 @@ function defaults() {
         progressPlacement: "auto",
         progressThickness: 2,
         progressOpacity: 0.9,
+        musicWave: true,
         fullscreenMode: "hide",
         reserveSpace: true,
         workspaceStyle: DEFAULT_WORKSPACE_STYLE,
@@ -360,6 +363,9 @@ function normalize(raw) {
     var shape = String(r.shape);
     return {
         opacity: num(r.opacity, 0.05, 1, d.opacity),
+        // ink straight on the wallpaper, no paper under it
+        bareBar: r.bareBar === true,
+        musicWave: r.musicWave !== false,
         height: Math.round(num(r.height, 28, 80, d.height)),
         layout: LAYOUTS.indexOf(String(r.layout)) >= 0 ? String(r.layout) : d.layout,
         edge: EDGES.indexOf(String(r.edge)) >= 0 ? String(r.edge) : d.edge,
@@ -560,6 +566,8 @@ function withPreset(raw, id) {
         // New capabilities stay available, but the shipped look remains the
         // continuous floating paper strip Miyabi started with.
         out.opacity = 0.76;
+        delete out.bareBar;
+        delete out.musicWave;
         out.height = 31;
         out.layout = "strip";
         out.edge = "top";
@@ -647,11 +655,11 @@ function withQuickHidden(raw, id, hide) {
 var RESET_KEYS = {
     modules: ["modules"],
     spacing: ["gap", "moduleGap", "islandPad", "islandGap"],
-    appearance: ["opacity", "height", "layout", "floating", "shape", "cornerRadius", "innerRadiusBias", "borderWidth", "borderOpacity", "scale", "motion", "workspaceStyle"],
+    appearance: ["opacity", "bareBar", "height", "layout", "floating", "shape", "cornerRadius", "innerRadiusBias", "borderWidth", "borderOpacity", "scale", "motion", "workspaceStyle"],
     geometry: ["edge", "align", "length", "railWidth", "laneSpread"],
     typography: ["textScale", "iconScale", "displayFont", "textFont", "monoFont", "jpFont"],
     clock: ["hours", "showClock", "showDate", "dateFormat"],
-    indicator: ["indicator", "progressStyle", "progressPlacement", "progressThickness", "progressOpacity"],
+    indicator: ["indicator", "progressStyle", "progressPlacement", "progressThickness", "progressOpacity", "musicWave"],
     behavior: ["fullscreenMode", "reserveSpace"],
     quick: ["quick"]
 };

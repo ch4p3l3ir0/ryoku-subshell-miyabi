@@ -29,6 +29,12 @@ function isToday(cell, now) {
     return cell.day === now.getDate() && cell.month === now.getMonth() && cell.year === now.getFullYear();
 }
 
+// "2026-12-25", the way holidays are listed.
+function key(cell) {
+    function two(n) { return n < 10 ? "0" + n : String(n); }
+    return cell.year + "-" + two(cell.month + 1) + "-" + two(cell.day);
+}
+
 // Weekday indexes in column order, starting at `firstDay`.
 function weekdayOrder(firstDay) {
     var fd = ((Math.round(Number(firstDay)) || 0) % 7 + 7) % 7, out = [];
@@ -37,4 +43,4 @@ function weekdayOrder(firstDay) {
 }
 
 if (typeof module !== "undefined" && module.exports)
-    module.exports = { monthGrid: monthGrid, shiftMonth: shiftMonth, isToday: isToday, weekdayOrder: weekdayOrder };
+    module.exports = { monthGrid: monthGrid, shiftMonth: shiftMonth, isToday: isToday, key: key, weekdayOrder: weekdayOrder };

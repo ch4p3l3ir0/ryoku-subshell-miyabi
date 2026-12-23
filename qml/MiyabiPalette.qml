@@ -17,14 +17,18 @@ Item {
     readonly property string stylePath: configRoot + "/ryoku/subshells/miyabi/settings.json"
     // where Miyabi kept it before; MiyabiConfig copies it over once
     readonly property string legacyStylePath: configRoot + "/karuma/style.json"
-    readonly property string bgHex: Platform.Theme.surface.toString()
-    readonly property string fgHex: Platform.Theme.onSurface.toString()
-    readonly property string sealHex: Platform.Theme.primary.toString()
-    readonly property string onSealHex: Platform.Theme.onPrimary.toString()
-    readonly property string urgentHex: Platform.Theme.error.toString()
+    // Set only on the bar's own palette while it has no paper (WallpaperInk.qml):
+    // ink is then chosen against the wallpaper and not against the theme.
+    property var bare: null
+    readonly property string bgHex: bare ? bare.paper : Platform.Theme.surface.toString()
+    readonly property string fgHex: bare ? bare.ink : Platform.Theme.onSurface.toString()
+    function readable(hex, instead) { return bare && InkMath.contrast(hex, bare.under) < 3 ? instead : hex }
+    readonly property string sealHex: readable(Platform.Theme.primary.toString(), fgHex)
+    readonly property string onSealHex: sealHex === fgHex ? bgHex : Platform.Theme.onPrimary.toString()
+    readonly property string urgentHex: readable(Platform.Theme.error.toString(), fgHex)
     readonly property string highHex: Platform.Theme.surfaceContainerHigh.toString()
 
-    readonly property var ramp: InkMath.ramp(fgHex, bgHex)
+    readonly property var ramp: InkMath.ramp(fgHex, bare ? bare.under : bgHex)
 
     // The page every part of the bar is printed on.
     readonly property color paper: bgHex
@@ -51,7 +55,7 @@ Item {
     // track and hour ticks are tints of the same hue. Without a Matugen palette
     // they fall back to the seal colour.
     readonly property string progressHex: sealHex
-    readonly property string progressNowHex: Platform.Theme.tertiary.toString()
+    readonly property string progressNowHex: readable(Platform.Theme.tertiary.toString(), fgHex)
     readonly property color progress: progressHex
     readonly property color progressSoft: alpha(progressHex, 0.78)
     readonly property color progressTrack: alpha(progressHex, 0.20)
@@ -111,6 +115,8 @@ Item {
     // writes this key through the same MiyabiConfig instance the bar reads.
     readonly property string workspaceStyle: conf.workspaceStyle
     readonly property real barOpacity: conf.opacity
+    readonly property bool bareBar: conf.bareBar
+    readonly property bool musicWave: conf.musicWave && animate
     readonly property string layoutMode: conf.layout
     readonly property bool islands: layoutMode === "islands"
     readonly property string edge: conf.edge
@@ -120,7 +126,7 @@ Item {
     readonly property int railWidth: conf.railWidth
     readonly property int cornerRadius: conf.cornerRadius
     readonly property int innerRadiusBias: conf.innerRadiusBias
-    readonly property real borderWidth: conf.borderWidth
+    readonly property real borderWidth: bare ? 0 : conf.borderWidth
     readonly property real borderOpacity: conf.borderOpacity
     // Gaps and rounded shapes only mean something once the bar floats; a
     // full-width bar is always edge to edge and square.

@@ -105,11 +105,15 @@ Item {
                     function devices(): void { root.openDevices(""); }
                     function weather(): void { root.toggleSheet("weather", ""); }
                     function gameMode(): void { Shell.Toggles.toggleGame(); }
+                    function quick(): void { root.toggleQuick(""); }
                     function calendar(): void { root.toggleSheet("time", ""); }
                     function music(): void { root.toggleSheet("media", ""); }
                     function openPanel(): string { return root.sheet; }
                     function sound(): void { root.toggleSheet("sound", ""); }
                     function network(): void { root.toggleSheet("network", ""); }
+                    // a countdown in minutes; 0 stops it
+                    function timer(minutes: int): void { if (minutes > 0) countdown.item.start(minutes, ""); else countdown.item.stop(); }
+                    function pomodoro(): void { countdown.item.pomodoro(); }
                     function notifications(): void { root.toggleSheet("notices", ""); }
                 }
             }
@@ -218,7 +222,9 @@ Item {
     readonly property var indicatorList: {
         const all = [
             { key: "record", glyph: "写", title: L.t("Recording"), on: root.recording, red: true },
-            { key: "awake", glyph: "目", title: L.t("Stay awake"), on: root.keepAwake, red: false }
+            { key: "awake", glyph: "目", title: L.t("Stay awake"), on: root.keepAwake, red: false },
+            { key: "updates", glyph: "新", title: L.t("Updates"), on: Shell.Updates.available, red: false },
+            { key: "claude", glyph: "知", title: L.t("Claude usage"), on: root.claudeNear, red: true }
         ];
         return hp.allIndicators ? all : all.filter(function(i) { return i.on; });
     }
@@ -999,6 +1005,34 @@ Item {
 
     MiyabiPlugins { id: miyabiPlugins }
     MiyabiPalette { id: hp }
+    // The bar's own ink while it has no paper; its sheets keep theirs.
+    Loader {
+        id: bareInk
+        active: root.isPrimary && hp.bareBar
+        sourceComponent: Component { WallpaperInk { edge: hp.edge } }
+    }
+    readonly property var barPal: bareInk.item && bareInk.item.bare ? bareInk.item.pal : hp
+
+    Loader {
+        id: countdown
+        active: root.isPrimary
+        sourceComponent: Component { MiyabiTimer {} }
+    }
+
+    // The Claude limits, for the warning in the bar: asked for now and then, and
+    // only where there is a plan to watch and its card is wanted.
+    readonly property bool watchClaude: hp.quickHiddenKey.split(",").indexOf("ai") < 0
+    readonly property bool claudeNear: {
+        const use = Shell.AiUsage.tool("claude"), at = root.now.getTime() / 1000;
+        const near = (has, pct, reset) => has && pct >= 80 && !(reset > 0 && reset <= at);
+        return root.watchClaude && use.has && (near(use.has5h, use.pct5h, use.reset5h) || near(use.has7d, use.pct7d, use.reset7d));
+    }
+    Timer {
+        interval: 15 * 60000
+        repeat: true
+        running: root.isPrimary && !root.allBarsHidden && root.watchClaude && Shell.AiUsage.tool("claude").has
+        onTriggered: Shell.AiUsage.collect()
+    }
 
     Loader {
         active: root.isPrimary && root.hubOpen
@@ -1105,7 +1139,7 @@ Item {
                             weather: { glyph: "天",
                                 title: Shell.Weather.city || L.t("Weather"), sub: L.t("WEATHER"), h: 360 },
                             media: { glyph: "楽", title: L.t("Now playing"), sub: L.t("MEDIA"), h: 580 },
-                            time: { glyph: Season.at(root.now, Qt.locale().name).glyph, title: L.t("Calendar"), sub: L.t("DATE AND TIME"), h: 336 },
+                            time: { glyph: Season.at(root.now, Qt.locale().name).glyph, title: L.t("Calendar"), sub: L.t("DATE AND TIME"), h: 450 },
                             notices: { glyph: "報", title: L.t("Notifications"), sub: L.t("INBOX"), h: 330 },
                             overview: { glyph: "間", title: L.t("Spaces"), sub: L.t("WORKSPACES"), h: 270 }
                         })
@@ -1337,7 +1371,7 @@ Item {
                             id: horizontalSurface
                             BarSurface {
                                 width: surface.width; height: surface.height
-                                pal: hp; k: panel.k
+                                pal: root.barPal; k: panel.k; timer: countdown.item
                                 now: root.now; spaces: panel.workspaceRows; activeWorkspace: panel.activeWorkspace
                                 appClass: root.focusedClass; windowTitle: root.focusedRawTitle; home: Quickshell.env("HOME") || ""
                                 media: root.mediaInfo; volume: root.volumeInfo; network: root.netInfo; bluetooth: root.btInfo
@@ -1364,6 +1398,8 @@ Item {
                                 onIndicatorAction: (key, how) => {
                                     if (key === "record") root.toggleRecording()
                                     else if (key === "awake") root.keepAwake = !root.keepAwake
+                                    else if (key === "updates") Quickshell.execDetached(["ryoku-shell", "hub", "open", "updates"])
+                                    else if (key === "claude") root.toggleQuick(panel.modelData.name)
                                 }
                                 onPluginPanelRequested: (id, api) => root.openPluginPanel(id, api, panel.modelData.name)
                             }
@@ -1373,7 +1409,7 @@ Item {
                             id: railSurface
                             RailSurface {
                                 width: surface.width; height: surface.height
-                                pal: hp; k: panel.k
+                                pal: root.barPal; k: panel.k; timer: countdown.item
                                 now: root.now; spaces: panel.workspaceRows; activeWorkspace: panel.activeWorkspace
                                 appClass: root.focusedClass; windowTitle: root.focusedRawTitle; home: Quickshell.env("HOME") || ""
                                 media: root.mediaInfo; volume: root.volumeInfo; network: root.netInfo; bluetooth: root.btInfo
@@ -1400,6 +1436,8 @@ Item {
                                 onIndicatorAction: (key, how) => {
                                     if (key === "record") root.toggleRecording()
                                     else if (key === "awake") root.keepAwake = !root.keepAwake
+                                    else if (key === "updates") Quickshell.execDetached(["ryoku-shell", "hub", "open", "updates"])
+                                    else if (key === "claude") root.toggleQuick(panel.modelData.name)
                                 }
                                 onPluginPanelRequested: (id, api) => root.openPluginPanel(id, api, panel.modelData.name)
                             }
@@ -1776,6 +1814,31 @@ Item {
                                 readonly property var grid: Cal.monthGrid(shown.year, shown.month, firstDay)
                                 readonly property real calW: width - 168 * panel.uiScale
                                 readonly property real cellW: Math.floor(calW / 7)
+                                // Ryoku keeps the public holidays of the country in use.
+                                function holiday(cell) { return Shell.Holidays.forDate(Cal.key(cell)); }
+                                function askHolidays() {
+                                    const years = [];
+                                    for (const c of tp.grid.cells) if (years.indexOf(c.year) < 0) years.push(c.year);
+                                    Shell.Holidays.configure("", years);
+                                }
+                                onGridChanged: Qt.callLater(tp.askHolidays)
+                                Component.onCompleted: tp.askHolidays()
+                                property var pointed: null
+                                // The day under the pointer, or the next holiday on the page.
+                                readonly property var named: {
+                                    void Shell.Holidays.byDate;
+                                    if (tp.pointed && tp.holiday(tp.pointed).length) return tp.pointed;
+                                    const from = Cal.key({ year: root.now.getFullYear(), month: root.now.getMonth(), day: root.now.getDate() });
+                                    return tp.grid.cells.find(c => c.inMonth && (tp.monthOffset !== 0 || Cal.key(c) >= from) && tp.holiday(c).length) || null;
+                                }
+
+                                TimerCard {
+                                    id: timerCard
+                                    anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
+                                    pal: hp
+                                    k: panel.uiScale
+                                    timer: countdown.item
+                                }
 
                                 Column {
                                     id: today
@@ -1799,12 +1862,30 @@ Item {
                                             Text { text: L.t(seasonMark.season.image).toLowerCase(); color: hp.inkMuted; font.family: hp.text; font.pixelSize: 11 * panel.uiScale }
                                         }
                                     }
+                                    Item { width: 1; height: 12 * panel.uiScale; visible: tp.named !== null }
+                                    Eyebrow {
+                                        width: parent.width
+                                        visible: tp.named !== null
+                                        pal: hp; k: panel.uiScale
+                                        color: hp.urgent
+                                        text: tp.named ? new Date(tp.named.year, tp.named.month, tp.named.day).toLocaleDateString(L.locale(), "d MMM").toUpperCase() : ""
+                                    }
+                                    Text {
+                                        width: parent.width
+                                        visible: tp.named !== null
+                                        text: tp.named ? tp.holiday(tp.named).map(h => L.t(h.name)).join(", ") : ""
+                                        textFormat: Text.PlainText
+                                        color: hp.ink
+                                        font.family: hp.text
+                                        font.pixelSize: 11 * panel.uiScale
+                                        elide: Text.ElideRight
+                                    }
                                 }
 
                                 Rectangle {
                                     x: today.width + 12 * panel.uiScale
                                     width: 1
-                                    height: parent.height
+                                    height: timerCard.y - 14 * panel.uiScale
                                     color: hp.lineSoft
                                 }
 
@@ -1873,6 +1954,7 @@ Item {
                                                 id: dayCell
                                                 required property var modelData
                                                 readonly property bool isToday: Cal.isToday(modelData, root.now)
+                                                readonly property bool isHoliday: { void Shell.Holidays.byDate; return tp.holiday(modelData).length > 0; }
                                                 width: tp.cellW
                                                 height: 30 * panel.uiScale
                                                 Style.StyleRect {
@@ -1885,12 +1967,18 @@ Item {
                                                 Text {
                                                     anchors.centerIn: parent
                                                     text: dayCell.modelData.day
-                                                    color: dayCell.isToday ? hp.boneInk : (dayCell.modelData.inMonth ? hp.ink : hp.inkFaint)
+                                                    color: dayCell.isToday ? hp.boneInk : (!dayCell.modelData.inMonth ? hp.inkFaint : dayCell.isHoliday ? hp.urgent : hp.ink)
                                                     font.family: hp.text
                                                     font.pixelSize: 12 * panel.uiScale
                                                     font.weight: dayCell.isToday ? Font.Bold : Font.Normal
                                                 }
-                                                MouseArea { id: dayArea; anchors.fill: parent; hoverEnabled: true }
+                                                Rectangle {
+                                                    visible: dayCell.isHoliday && dayCell.modelData.inMonth
+                                                    anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: 4 * panel.uiScale }
+                                                    width: 3 * panel.uiScale; height: width; radius: width / 2
+                                                    color: hp.urgent
+                                                }
+                                                MouseArea { id: dayArea; anchors.fill: parent; hoverEnabled: true; onContainsMouseChanged: containsMouse ? tp.pointed = dayCell.modelData : (tp.pointed === dayCell.modelData ? tp.pointed = null : undefined) }
                                             }
                                         }
                                     }

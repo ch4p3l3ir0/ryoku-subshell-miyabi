@@ -55,6 +55,9 @@ Item {
     property var notifications: []
     // [{ key, glyph, title, on, red }]
     property var indicators: []
+    // The countdown (MiyabiTimer), shown beside the time while it runs.
+    property var timer: null
+    readonly property bool counting: timer !== null && timer.running
     // True while the quick settings menu is open on this output (the 設 button stays inked).
     property bool quickOpen: false
     // Native Ryoku plugin discovery object, owned once by Scene.qml.
@@ -250,9 +253,15 @@ Item {
         visible: !root.islands
         radius: root.corner
         antialiasing: true
-        color: root.pal.alpha(root.pal.paper, root.pal.barOpacity)
+        color: root.pal.bare ? "transparent" : root.pal.alpha(root.pal.paper, root.pal.barOpacity)
         border.width: root.pal.floating ? root.pal.borderWidth : 0
         border.color: root.pal.alpha(root.pal.line, root.pal.borderOpacity)
+    }
+
+    Veil {
+        anchors.fill: parent
+        visible: root.pal.bare !== null && !root.islands
+        bare: root.pal.bare; radius: root.corner
     }
 
     // Islands keeps the normal spread layout, but prints each region on its own
@@ -297,9 +306,10 @@ Item {
             visible: modelData.visible && modelData.width > 0
             radius: root.corner
             antialiasing: true
-            color: root.pal.alpha(root.pal.paper, root.pal.barOpacity)
+            color: root.pal.bare ? "transparent" : root.pal.alpha(root.pal.paper, root.pal.barOpacity)
             border.width: root.pal.borderWidth
             border.color: root.pal.alpha(root.pal.line, root.pal.borderOpacity)
+            Veil { anchors.fill: parent; visible: root.pal.bare !== null; bare: root.pal.bare; radius: root.corner; from: parent.x / Math.max(1, root.width); to: (parent.x + parent.width) / Math.max(1, root.width) }
         }
     }
 
@@ -516,7 +526,7 @@ Item {
         Item {
             id: clockView
             property string moduleId: "clock"
-            readonly property bool shown: root.pal.showTime || root.pal.showDate
+            readonly property bool shown: root.pal.showTime || root.pal.showDate || root.counting
             readonly property string timeText: Qt.formatTime(root.now, root.pal.hours === "24h" ? "HH:mm" : "h:mm AP")
             readonly property int colon: timeText.indexOf(":")
             readonly property string markup: colon < 0 ? timeText
@@ -583,6 +593,18 @@ Item {
                             font.letterSpacing: root.trackLabel
                         }
                     }
+                }
+
+                Text {
+                    anchors.verticalCenter: parent.verticalCenter
+                    visible: root.counting
+                    leftPadding: root.px(10)
+                    text: root.counting ? root.timer.text : ""
+                    color: root.counting && root.timer.paused ? root.pal.inkMuted : root.pal.seal
+                    font.family: root.pal.mono
+                    font.pixelSize: root.valuePx
+                    font.weight: Font.Medium
+                    font.features: { "tnum": 1 }
                 }
             }
 
@@ -1002,6 +1024,17 @@ Item {
                 cursorShape: Qt.PointingHandCursor
                 onClicked: (mouse) => root.mediaAction(mouse.button === Qt.MiddleButton ? "next" : "open")
                 onWheel: (wheel) => root.mediaAction(wheel.angleDelta.y > 0 ? "previous" : "next")
+            }
+
+            Loader {
+                active: root.pal.musicWave && !musicBar.visible && mediaView.shown
+                x: root.px(6)
+                y: Math.min(parent.height - height, under.y + under.height - root.px(2))
+                width: Math.max(0, mediaView.width - root.px(12))
+                height: root.px(7)
+                sourceComponent: Component {
+                    InkWave { ink: root.pal.seal; thick: Math.max(1, root.k * 1.1); on: root.media !== null && root.media.playing }
+                }
             }
 
             Column {

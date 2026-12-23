@@ -555,6 +555,19 @@ FloatingWindow {
 
                 SettingRow {
                     anchors.left: parent.left; anchors.right: parent.right
+                    divider: true; controlWidth: 54
+                    label: L.own("No background")
+                    desc: L.own("The ink goes straight on the wallpaper and turns light or dark to suit it. Shade is left only where it could not be read.")
+                    source: "settings.json"
+                    Sw {
+                        anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
+                        on: win.conf.bareBar
+                        onToggled: value => win.cfg.set("bareBar", value)
+                    }
+                }
+
+                SettingRow {
+                    anchors.left: parent.left; anchors.right: parent.right
                     divider: true; block: true
                     label: L.own("Layout")
                     desc: win.conf.layout === "islands"
@@ -1131,6 +1144,18 @@ FloatingWindow {
                     source: "settings.json"; unit: "px"; value: String(win.conf.progressThickness)
                     controlWidth: Math.min(240, Math.max(160, Math.round(parent.width * 0.34)))
                     Slid { anchors.fill: parent; from: 1; to: 8; value: win.conf.progressThickness; onModified: value => win.cfg.set("progressThickness", Math.round(value)) }
+                }
+                SettingRow {
+                    anchors.left: parent.left; anchors.right: parent.right
+                    divider: true; controlWidth: 54
+                    label: L.own("Music wave")
+                    desc: L.own("A line of ink that moves under the song's name. Gone in silence, and when the progress line is drawn there.")
+                    source: "settings.json"
+                    Sw {
+                        anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
+                        on: win.conf.musicWave
+                        onToggled: value => win.cfg.set("musicWave", value)
+                    }
                 }
                 SettingRow {
                     anchors.left: parent.left; anchors.right: parent.right

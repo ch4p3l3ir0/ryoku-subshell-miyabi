@@ -286,6 +286,13 @@ Item {
             }
         }
 
+        QuickCapture {
+            visible: root.wants("capture")
+            pal: root.pal
+            k: root.k
+            onDone: root.sessionUsed()
+        }
+
         QuickPower {
             visible: root.wants("power") && available
             pal: root.pal

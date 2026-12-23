@@ -23,16 +23,17 @@ Item {
 
     // The note outlives its entry while it leaves, so nothing reads it bare.
     readonly property var n: notification || ({})
-    readonly property string app: String(n.appName || "") || L.t("System")
-    readonly property bool urgent: n.urgency === 2
-    readonly property var all: n.actions || []
+    readonly property string app: String(n?.appName || "") || L.t("System")
+    readonly property bool urgent: n?.urgency === 2
+    readonly property var all: n?.actions || []
     readonly property var own: all.find(a => a && a.identifier === "default") || null
     readonly property var offers: all.filter(a => a && a.identifier !== "default" && String(a.text || "").length > 0).slice(0, 3)
-    readonly property string iconName: String(n.appIcon || "")
-    readonly property string symbol: iconName.indexOf("material:") === 0 ? iconName.slice(9) : ""
-    readonly property string picture: showImages && n.image ? Shell.Notifs.imageUrl(n.image, false) : ""
+    readonly property string iconName: String(n?.appIcon || "")
+    // notify-send hands a named icon over as the image
+    readonly property string symbol: ((iconName + "\n" + String(n?.image || "")).match(/material:([a-z0-9_]+)/) || ["", ""])[1]
+    readonly property string picture: showImages && n?.image && symbol === "" ? Shell.Notifs.imageUrl(n?.image, false) : ""
     // Tags go, entities stay for StyledText to read.
-    readonly property string body: String(n.body || "").replace(/<br\s*\/?>/gi, " ").replace(/<[^>]*>/g, "").replace(/\s+/g, " ").trim()
+    readonly property string body: String(n?.body || "").replace(/<br\s*\/?>/gi, " ").replace(/<[^>]*>/g, "").replace(/\s+/g, " ").trim()
 
     function px(v) { return Math.round(v * root.us) }
     function leave() { if (root.notification) Shell.Notifs.dismiss(root.notification) }
@@ -92,7 +93,7 @@ Item {
                 width: root.px(20); height: width
                 sourceSize: Qt.size(width * 2, height * 2)
                 source: root.urgent || root.symbol ? "" : root.iconName ? Shell.Notifs.imageUrl(root.iconName, true)
-                    : Shell.Icons.appIcon(String(root.n.desktopEntry || root.n.appName || ""))
+                    : Shell.Icons.appIcon(String(root.n?.desktopEntry || root.n?.appName || ""))
                 visible: status === Image.Ready
                 asynchronous: true
                 mipmap: true
@@ -147,7 +148,7 @@ Item {
             Text {
                 id: title
                 width: root.textW
-                text: String(root.n.summary || "")
+                text: String(root.n?.summary || "")
                 textFormat: Text.PlainText
                 color: hp.ink
                 font.family: hp.text

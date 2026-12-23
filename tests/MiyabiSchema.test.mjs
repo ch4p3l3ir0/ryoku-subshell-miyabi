@@ -243,6 +243,14 @@ assert.equal(S.workspaceText("numbers", "2", "弐"), "2");
 assert.equal(S.workspaceText("roman", "4", "肆"), "Ⅳ");
 assert.equal(S.workspaceText("dots", "3", "参"), "");
 
+// The bar keeps its paper unless asked, and the default look brings it back.
+assert.equal(S.normalize({}).bareBar, false);
+assert.equal(S.normalize({ bareBar: "yes" }).bareBar, false);
+assert.equal(S.normalize({ bareBar: true }).bareBar, true);
+assert.equal(S.normalize({}).musicWave, true);
+assert.equal(S.normalize({ musicWave: false }).musicWave, false);
+assert.deepEqual(S.normalize({ quick: { hidden: ["capture"] } }).quickHidden, ["capture"]);
+
 console.log("MiyabiSchema: all assertions passed");
 
 // The app tray is a normal movable built-in. A config that predates it gains it

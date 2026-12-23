@@ -29,4 +29,5 @@ g = C.monthGrid(2026, 9, 0);
 assert.equal(g.cells.filter(c => C.isToday(c, now)).length, 1);
 assert.deepEqual(C.weekdayOrder(1), [1, 2, 3, 4, 5, 6, 0]);
 assert.deepEqual(C.weekdayOrder(undefined), [0, 1, 2, 3, 4, 5, 6]);
+assert.equal(C.key({ year: 2026, month: 0, day: 1 }), "2026-01-01");
 console.log("Calendar: all assertions passed");
