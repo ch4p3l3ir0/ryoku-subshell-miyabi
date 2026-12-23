@@ -36,3 +36,4 @@ InkWave InkWave.qml
 QuickCapture QuickCapture.qml
 WallpaperInk WallpaperInk.qml
 Veil Veil.qml
+ColourPicker ColourPicker.qml

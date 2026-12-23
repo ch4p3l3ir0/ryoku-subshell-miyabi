@@ -1,4 +1,5 @@
 #!/bin/sh
+# Used when the Miyabi bar, and so ColourPicker.qml, is not running.
 # A colour off the screen, as #rrggbb on the clipboard. niri picks it itself:
 # hyprpicker, which Ryoku's command runs, needs a screen capture protocol that
 # niri does not offer and quits without a word.

@@ -27,7 +27,7 @@ Row {
             if (live) Shell.Recorder.stop();
             else Shell.Recorder.startAfter(["--fullscreen", "--with-desktop-audio"], 1);
         } else if (id === "colour")
-            Quickshell.execDetached(["sh", root.pickColour, L.t("Colour picker"), L.t("Copied")]);
+            Quickshell.execDetached(["sh", "-c", "sleep 0.35; r=$(ryoku-shell ipc call miyabi pickColour 2>&1) && [ -z \"$r\" ] || exec sh \"$@\"", "sh", root.pickColour, L.t("Colour picker"), L.t("Copied")]);
         else
             Quickshell.execDetached(["sh", "-c", "sleep 0.35; " + ({
                 text: root.readText, qr: "exec ryoku-cmd-qr-scan" })[id]]);

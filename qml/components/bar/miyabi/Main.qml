@@ -113,6 +113,8 @@ Item {
                     function network(): void { root.toggleSheet("network", ""); }
                     // a countdown in minutes; 0 stops it
                     function timer(minutes: int): void { if (minutes > 0) countdown.item.start(minutes, ""); else countdown.item.stop(); }
+                    // opens the colour picker, or closes it
+                    function pickColour(): void { const p = colourPicker.item; p.open ? p.close() : p.start(); }
                     function pomodoro(): void { countdown.item.pomodoro(); }
                     function notifications(): void { root.toggleSheet("notices", ""); }
                 }
@@ -1017,6 +1019,13 @@ Item {
         id: countdown
         active: root.isPrimary
         sourceComponent: Component { MiyabiTimer {} }
+    }
+
+    // Started by quick settings, or by a key through the IPC.
+    Loader {
+        id: colourPicker
+        active: root.isPrimary
+        sourceComponent: Component { ColourPicker { pal: hp } }
     }
 
     // The Claude limits, for the warning in the bar: asked for now and then, and
