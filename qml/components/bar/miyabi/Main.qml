@@ -102,6 +102,7 @@ Item {
                     function weather(): void { root.toggleSheet("weather", ""); }
                     function gameMode(): void { Shell.Toggles.toggleGame(); }
                     function calendar(): void { root.toggleSheet("time", ""); }
+                    function music(): void { root.toggleSheet("media", ""); }
                     function openPanel(): string { return root.sheet; }
                     function sound(): void { root.toggleSheet("sound", ""); }
                     function network(): void { root.toggleSheet("network", ""); }
@@ -173,7 +174,7 @@ Item {
     readonly property var mediaInfo: {
         const p = root.activePlayer;
         if (!p) return null;
-        const len = Number(p.length) || 0;
+        const len = p.lengthSupported === true ? Number(p.length) || 0 : 0;
         const pos = Number(p.position) || 0;
         return {
             title: root.mediaTitle,
@@ -1098,7 +1099,7 @@ Item {
                                 h: 80 + Math.max(1, Math.min(6, batteryHub.devices.length)) * 66 },
                             weather: { glyph: "天",
                                 title: Shell.Weather.city || L.t("Weather"), sub: L.t("WEATHER"), h: 360 },
-                            media: { glyph: "楽", title: L.t("Now playing"), sub: L.t("MEDIA / EQ"), h: 580 },
+                            media: { glyph: "楽", title: L.t("Now playing"), sub: L.t("MEDIA"), h: 580 },
                             time: { glyph: Season.at(root.now, Qt.locale().name).glyph, title: L.t("Calendar"), sub: L.t("DATE AND TIME"), h: 336 },
                             notices: { glyph: "報", title: L.t("Notifications"), sub: L.t("INBOX"), h: 330 },
                             overview: { glyph: "間", title: L.t("Spaces"), sub: L.t("WORKSPACES"), h: 270 }
@@ -1114,7 +1115,7 @@ Item {
                         // Sound, Network, Weather and Notifications are as tall as their content (header, gap and the frame's
                         // even padding around it); the other sheets keep their set height.
                         readonly property bool fitted: sheetKey === "sound" || sheetKey === "network" || sheetKey === "weather"
-                            || sheetKey === "notices"
+                            || sheetKey === "notices" || sheetKey === "media"
                         readonly property real sheetHeight: fitted && pageLoader.item && pageLoader.item.implicitHeight > 0
                             ? Math.round(pageLoader.item.implicitHeight + 52 * uiScale + 2 * sheet.inner)
                             : meta.h * uiScale
@@ -1421,7 +1422,7 @@ Item {
                                 : (hp.edge === "bottom"
                                     ? panel.stripY - height - 8 * panel.uiScale + (1 - panel.sheetT) * 10 * panel.uiScale
                                     : panel.stripBottom + 8 * panel.uiScale - (1 - panel.sheetT) * 10 * panel.uiScale)
-                            width: Math.min((({ devices: 380, sound: 300, network: 300, weather: 340 })[panel.sheetKey] || 480) * panel.uiScale, Math.max(280 * panel.uiScale, panel.width - 20 * panel.uiScale))
+                            width: Math.min((({ devices: 380, sound: 300, network: 300, weather: 340, media: 380 })[panel.sheetKey] || 480) * panel.uiScale, Math.max(280 * panel.uiScale, panel.width - 20 * panel.uiScale))
                             height: panel.sheetHeight
 
                             Column {
@@ -1433,7 +1434,8 @@ Item {
                                     k: panel.uiScale
                                     glyph: panel.meta.glyph
                                     title: panel.meta.title
-                                    eyebrow: panel.sheetKey === "media" ? "" : "MIYABI · " + panel.meta.sub
+                                    eyebrow: "MIYABI · " + (panel.sheetKey === "media" && root.activePlayer && root.activePlayer.identity
+                                        ? String(root.activePlayer.identity).toUpperCase() : panel.meta.sub)
                                     onCloseClicked: root.closeSheet()
                                 }
 
@@ -1747,7 +1749,6 @@ Item {
                             id: mediaPage
                             MiyabiNowPlaying {
                                 width: pageLoader.width
-                                height: pageLoader.height
                                 pal: hp
                                 k: panel.uiScale
                                 player: root.activePlayer
