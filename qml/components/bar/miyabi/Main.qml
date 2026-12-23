@@ -115,6 +115,8 @@ Item {
                     function timer(minutes: int): void { if (minutes > 0) countdown.item.start(minutes, ""); else countdown.item.stop(); }
                     // opens the colour picker, or closes it
                     function pickColour(): void { const p = colourPicker.item; p.open ? p.close() : p.start(); }
+                    // the recording bar, or the end of a recording
+                    function record(): void { recordBar.item.toggle(); }
                     function pomodoro(): void { countdown.item.pomodoro(); }
                     function notifications(): void { root.toggleSheet("notices", ""); }
                 }
@@ -682,10 +684,7 @@ Item {
     }
 
     function toggleRecording() {
-        if (Shell.Recorder.active || Shell.Recorder.countingDown)
-            Shell.Recorder.stop();
-        else
-            Shell.Recorder.start(["--fullscreen", "--with-desktop-audio"]);
+        if (recordBar.item) recordBar.item.toggle();
     }
 
     function statusAction(name, how, screenName) {
@@ -1026,6 +1025,11 @@ Item {
         id: colourPicker
         active: root.isPrimary
         sourceComponent: Component { ColourPicker { pal: hp } }
+    }
+    Loader {
+        id: recordBar
+        active: root.isPrimary
+        sourceComponent: Component { RecordBar { pal: hp; k: 1 } }
     }
 
     // The Claude limits, for the warning in the bar: asked for now and then, and

@@ -27,7 +27,7 @@ A personal paper-and-ink bar for Ryoku on niri. The name means refined elegance.
 - Click the weather, the clock, a battery, the network or the volume for its sheet.
 - `ryoku-shell ipc call miyabi devices | weather | sound | network | notifications | calendar | quick | openSettings`
 - `ryoku-shell ipc call miyabi timer 25` starts a countdown, `timer 0` stops it, `pomodoro` starts one;
-  `pickColour` opens the colour picker.
+  `pickColour` opens the colour picker, `record` the recording bar (or ends a recording).
 - The pop-up and the cards are picked in Ryoku Settings, under Notifications, or with the Miyabi preset.
 
 ## Install

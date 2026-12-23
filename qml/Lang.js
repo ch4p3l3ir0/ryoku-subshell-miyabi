@@ -177,6 +177,7 @@ var PT = {
 "MUTE": "MUDO", "Updates": "Atualizações", "Timer": "Temporizador", "Focus": "Foco", "Rest": "Pausa", "Long rest": "Pausa longa",
 "Time is up": "Tempo esgotado", "Pomodoro finished": "Pomodoro concluído", "Remind me of… (optional)": "Me lembrar de… (opcional)",
 "PAUSE": "PAUSAR", "RESUME": "CONTINUAR", "STOP": "PARAR",
+"SCREEN": "TELA", "WINDOW": "JANELA", "REGION": "ÁREA", "SOUND": "SOM", "MIC": "MIC", "POINTER": "CURSOR", "WAIT": "ESPERA", "CANCEL": "CANCELAR", "Recording in": "Gravando em",
 "PICTURE": "PRINT", "RECORD": "GRAVAR", "TEXT": "TEXTO", "COLOUR": "COR", "Colour picker": "Seletor de cor", "Copied": "Copiada", "The screen could not be read.": "Não foi possível ler a tela.",
 "Capture": "Captura", "Picture, recording, text, QR code and colour, off the screen.": "Print, gravação, texto, QR code e cor, direto da tela.",
 "No background": "Sem fundo", "The ink goes straight on the wallpaper and turns light or dark to suit it. Shade is left only where it could not be read.": "A tinta vai direto sobre o papel de parede e fica clara ou escura conforme ele. Só sobra sombra onde não daria para ler.",
