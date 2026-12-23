@@ -1,6 +1,10 @@
-// Miyabi's own words. English is the key and what every other language sees;
-// Portuguese is used when the desktop runs in it. Add a language as another
-// table and pick it in `table`.
+// Miyabi's own words. English is the key and the default: it suits the bar's
+// look better. The Portuguese table is kept and one word away.
+//   "en"    always English
+//   "pt"    always Portuguese
+//   "auto"  Portuguese when the desktop runs in it
+var LANGUAGE = "en";
+
 var PT = {
 // sheets
 "Sound": "Som", "OUTPUT": "SAÍDA", "Network": "Rede", "CONNECTION": "CONEXÃO", "Power": "Energia", "BATTERY": "BATERIA",
@@ -35,7 +39,7 @@ var PT = {
 "No reading": "Sem leitura", "Asleep, last known level": "Dormindo, último nível", "Low battery": "Bateria fraca", "On battery": "Na bateria",
 "2.4 GHz receiver": "Receptor 2.4 GHz", "USB cable": "Cabo USB", "h left": "h restantes", "High": "Alta", "Medium": "Média", "Low": "Baixa",
 // weather
-"Fetching the weather…": "Buscando o clima…", "FEELS": "SENSAÇÃO", "HUMIDITY": "UMIDADE", "Cloudy": "Nublado", "Clear sky": "Céu limpo", "Fog": "Neblina",
+"Fetching the weather…": "Buscando o clima…", "FEELS": "SENSAÇÃO", "HUMIDITY": "UMIDADE", "Cloudy": "Nublado", "Clear sky": "Céu limpo", "Clear": "Céu limpo", "Thunder": "Trovoada", "now": "agora", "Fog": "Neblina",
 "Thunderstorm": "Trovoada", "Snow": "Neve", "Rain": "Chuva", "Today": "Hoje",
 "Mon": "Segunda", "Tue": "Terça", "Wed": "Quarta", "Thu": "Quinta", "Fri": "Sexta", "Sat": "Sábado", "Sun": "Domingo",
 "Raining now": "Chovendo agora", "Rain around": "Chuva por volta das", "No rain in the next 12 hours": "Sem chuva nas próximas 12 horas",
@@ -149,7 +153,12 @@ var PT = {
 };
 
 function portuguese() {
+    if (LANGUAGE !== "auto") return LANGUAGE === "pt";
     return typeof Qt !== "undefined" && String(Qt.locale().name).indexOf("pt") === 0;
+}
+// Day and month names in the same language as the words around them.
+function locale() {
+    return Qt.locale(portuguese() ? "pt_BR" : "en_US");
 }
 function t(text) {
     if (!portuguese()) return text;

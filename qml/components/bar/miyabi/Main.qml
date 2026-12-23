@@ -1775,9 +1775,9 @@ Item {
                                     id: today
                                     width: 140 * panel.uiScale
                                     spacing: 2 * panel.uiScale
-                                    Eyebrow { width: parent.width; pal: hp; k: panel.uiScale; text: root.now.toLocaleDateString(Qt.locale(), "dddd").toUpperCase() }
+                                    Eyebrow { width: parent.width; pal: hp; k: panel.uiScale; text: root.now.toLocaleDateString(L.locale(), "dddd").toUpperCase() }
                                     Text { text: Qt.formatDate(root.now, "dd"); color: hp.ink; font.family: hp.display; font.pixelSize: 58 * panel.uiScale }
-                                    Text { text: root.now.toLocaleDateString(Qt.locale(), "MMMM yyyy"); color: hp.ink; font.family: hp.text; font.pixelSize: 13 * panel.uiScale }
+                                    Text { text: root.now.toLocaleDateString(L.locale(), "MMMM yyyy"); color: hp.ink; font.family: hp.text; font.pixelSize: 13 * panel.uiScale }
                                     Item { width: 1; height: 10 * panel.uiScale }
                                     Text { text: Qt.formatDateTime(root.now, hp.hours === "24h" ? "HH:mm:ss" : "h:mm:ss AP"); color: hp.ink; font.family: hp.mono; font.pixelSize: 17 * panel.uiScale }
                                     Eyebrow { width: parent.width; pal: hp; k: panel.uiScale; text: L.t("LOCAL TIME") }
@@ -1823,7 +1823,7 @@ Item {
                                             anchors { left: prevBtn.right; right: nextBtn.left; top: parent.top; bottom: parent.bottom }
                                             Text {
                                                 anchors.centerIn: parent
-                                                text: Qt.locale().monthName(tp.shown.month, Locale.LongFormat) + " " + tp.shown.year
+                                                text: L.locale().monthName(tp.shown.month, Locale.LongFormat) + " " + tp.shown.year
                                                 color: tp.monthOffset === 0 ? hp.ink : hp.seal
                                                 font.family: hp.text
                                                 font.pixelSize: 12 * panel.uiScale
@@ -1850,7 +1850,7 @@ Item {
                                                 width: tp.cellW
                                                 height: 16 * panel.uiScale
                                                 horizontalAlignment: Text.AlignHCenter
-                                                text: Qt.locale().dayName(modelData, Locale.ShortFormat).slice(0, 2).toUpperCase()
+                                                text: L.locale().dayName(modelData, Locale.ShortFormat).slice(0, 2).toUpperCase()
                                                 color: hp.inkFaint
                                                 font.family: hp.mono
                                                 font.pixelSize: 8.5 * panel.uiScale
@@ -1904,7 +1904,7 @@ Item {
                                         anchors { left: parent.left; right: clearBtn.left; verticalCenter: parent.verticalCenter }
                                         pal: hp
                                         k: panel.uiScale
-                                        text: root.notifList.length > 0 ? root.notifList.length + " " + "WAITING" : L.t("ALL QUIET")
+                                        text: root.notifList.length > 0 ? root.notifList.length + " " + L.t("WAITING") : L.t("ALL QUIET")
                                     }
                                     ActionButton {
                                         id: clearBtn
@@ -1963,7 +1963,7 @@ Item {
                                                 Column {
                                                     anchors { left: noteBadge.right; right: parent.right; leftMargin: 12 * panel.uiScale; rightMargin: 40 * panel.uiScale; verticalCenter: parent.verticalCenter }
                                                     spacing: 2 * panel.uiScale
-                                                    Eyebrow { width: parent.width; pal: hp; k: panel.uiScale; text: String(note.modelData.app).toUpperCase() + " · " + Shell.Notifs.shortTimeLabel(note.modelData.note, root.now.getTime()) }
+                                                    Eyebrow { width: parent.width; pal: hp; k: panel.uiScale; text: String(note.modelData.app).toUpperCase() + " · " + L.t(Shell.Notifs.shortTimeLabel(note.modelData.note, root.now.getTime())) }
                                                     Text { width: parent.width; text: note.modelData.summary; color: hp.ink; font.family: hp.text; font.pixelSize: 12 * panel.uiScale; elide: Text.ElideRight }
                                                     Text { visible: text.length > 0; width: parent.width; text: note.modelData.body; textFormat: Text.PlainText; color: hp.inkMuted; font.family: hp.text; font.pixelSize: 11 * panel.uiScale; elide: Text.ElideRight }
                                                 }

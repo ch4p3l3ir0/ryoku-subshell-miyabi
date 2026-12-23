@@ -45,7 +45,7 @@ Column {
             spacing: page.px(3)
             Text {
                 width: parent.width
-                text: L.t(Shell.Weather.conditionText)
+                text: L.t(Shell.Weather.condition)
                 color: page.pal.ink
                 font.family: page.pal.text
                 font.pixelSize: page.px(14)
