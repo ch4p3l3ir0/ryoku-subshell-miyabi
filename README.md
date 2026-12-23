@@ -64,6 +64,10 @@ With none of these devices, that part of the bar stays hidden.
 |---|---|---|
 | ![](screenshots/devices.webp) | ![](screenshots/calendar.webp) | ![](screenshots/settings.webp) |
 
+| Before a recording | While recording, with a note and the volume |
+|---|---|
+| ![](screenshots/record.webp) | ![](screenshots/popups.webp) |
+
 The wallpaper in the pictures belongs to its artist and is not part of this project.
 
 ## Credits

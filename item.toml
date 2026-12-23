@@ -12,7 +12,7 @@ accent = "#c74637"
 surface = "#1c1713"
 preview = "preview.webp"
 official = false
-screenshots = ["screenshots/bar.webp", "screenshots/quick.webp", "screenshots/devices.webp", "screenshots/calendar.webp", "screenshots/settings.webp"]
+screenshots = ["screenshots/bar.webp", "screenshots/quick.webp", "screenshots/devices.webp", "screenshots/calendar.webp", "screenshots/settings.webp", "screenshots/record.webp", "screenshots/popups.webp"]
 
 # Miyabi reads niri's event stream for the column order of each
 # workspace's app icons (Main.qml), so this fork runs on niri only.
@@ -22,7 +22,7 @@ windowManager = "niri"
 
 [shell]
 standaloneBar = true
-barScreenshots = ["screenshots/bar.webp", "screenshots/quick.webp", "screenshots/devices.webp", "screenshots/calendar.webp", "screenshots/settings.webp"]
+barScreenshots = ["screenshots/bar.webp", "screenshots/quick.webp", "screenshots/devices.webp", "screenshots/calendar.webp", "screenshots/settings.webp", "screenshots/record.webp", "screenshots/popups.webp"]
 entry = "qml/components/bar/miyabi/Main.qml"
 frameHost = "each"
 owns = ["recording"]
