@@ -68,6 +68,10 @@ With none of these devices, that part of the bar stays hidden.
 
 ## Pictures
 
+| Sound | Network |
+|---|---|
+| ![](screenshots/sound.webp) | ![](screenshots/network.webp) |
+
 | Devices | Calendar | Settings |
 |---|---|---|
 | ![](screenshots/devices.webp) | ![](screenshots/calendar.webp) | ![](screenshots/settings.webp) |
