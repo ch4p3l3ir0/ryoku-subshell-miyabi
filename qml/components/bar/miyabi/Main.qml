@@ -17,6 +17,7 @@ import "../../../MiyabiSchema.js" as Schema
 import "../../../Calendar.js" as Cal
 import "../../.."
 import "../../../Lang.js" as L
+import "../../../Season.js" as Season
 
 /*
  * Miyabi (a Ryoku bar style inspired by the original Ma layout)
@@ -1096,7 +1097,7 @@ Item {
                             weather: { glyph: "天",
                                 title: Shell.Weather.city || L.t("Weather"), sub: L.t("WEATHER"), h: 360 },
                             media: { glyph: "楽", title: L.t("Now playing"), sub: L.t("MEDIA / EQ"), h: 580 },
-                            time: { glyph: "暦", title: L.t("Calendar"), sub: L.t("DATE AND TIME"), h: 336 },
+                            time: { glyph: Season.at(root.now, Qt.locale().name).glyph, title: L.t("Calendar"), sub: L.t("DATE AND TIME"), h: 336 },
                             notices: { glyph: "報", title: L.t("Notifications"), sub: L.t("INBOX"), h: 330 },
                             overview: { glyph: "間", title: L.t("Spaces"), sub: L.t("WORKSPACES"), h: 270 }
                         })
@@ -1778,6 +1779,18 @@ Item {
                                     Item { width: 1; height: 10 * panel.uiScale }
                                     Text { text: Qt.formatDateTime(root.now, hp.hours === "24h" ? "HH:mm:ss" : "h:mm:ss AP"); color: hp.ink; font.family: hp.mono; font.pixelSize: 17 * panel.uiScale }
                                     Eyebrow { width: parent.width; pal: hp; k: panel.uiScale; text: L.t("LOCAL TIME") }
+                                    Item { width: 1; height: 14 * panel.uiScale }
+                                    Row {
+                                        id: seasonMark
+                                        readonly property var season: Season.at(root.now, Qt.locale().name)
+                                        spacing: 9 * panel.uiScale
+                                        Text { anchors.verticalCenter: parent.verticalCenter; text: seasonMark.season.glyph; color: hp.seal; font.family: hp.jp; font.pixelSize: 30 * panel.uiScale }
+                                        Column {
+                                            anchors.verticalCenter: parent.verticalCenter
+                                            Eyebrow { pal: hp; k: panel.uiScale; text: L.t(seasonMark.season.name) }
+                                            Text { text: L.t(seasonMark.season.image).toLowerCase(); color: hp.inkMuted; font.family: hp.text; font.pixelSize: 11 * panel.uiScale }
+                                        }
+                                    }
                                 }
 
                                 Rectangle {
