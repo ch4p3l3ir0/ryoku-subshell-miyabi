@@ -18,6 +18,7 @@ Row {
 
     // Ryoku reads English unless told; Portuguese when its model is installed.
     readonly property string readText: "l=$(tesseract --list-langs 2>/dev/null); case \"${LC_ALL:-${LC_CTYPE:-$LANG}}\" in pt*) printf '%s\\n' \"$l\" | grep -qx por && exec ryoku-cmd-ocr --lang por;; esac; exec ryoku-cmd-ocr"
+    readonly property string pickColour: decodeURIComponent(Qt.resolvedUrl("pick-colour.sh").toString().replace("file://", ""))
     function run(id) {
         const live = root.recording;
         root.done();
@@ -25,9 +26,11 @@ Row {
         else if (id === "record") {
             if (live) Shell.Recorder.stop();
             else Shell.Recorder.startAfter(["--fullscreen", "--with-desktop-audio"], 1);
-        } else
+        } else if (id === "colour")
+            Quickshell.execDetached(["sh", root.pickColour, L.t("Colour picker"), L.t("Copied")]);
+        else
             Quickshell.execDetached(["sh", "-c", "sleep 0.35; " + ({
-                text: root.readText, qr: "exec ryoku-cmd-qr-scan", colour: "exec ryoku-cmd-color-picker" })[id]]);
+                text: root.readText, qr: "exec ryoku-cmd-qr-scan" })[id]]);
     }
 
     width: parent ? parent.width : px(300)
