@@ -29,7 +29,7 @@ var PT = {
 // quick settings
 "Quick settings": "Ajustes rápidos", "MIYABI · EVERYDAY CONTROLS": "MIYABI · CONTROLES DO DIA A DIA",
 "On": "Ligado", "Off": "Desligado", "Live": "Ligado", "MICROPHONE": "MICROFONE", "STAY AWAKE": "MANTER ATIVO", "NIGHT LIGHT": "LUZ NOTURNA",
-"SILENCE": "SILENCIAR", "GAME MODE": "MODO JOGO", "SETTINGS": "AJUSTES", "DISK": "DISCO",
+"SILENCE": "SILENCIAR", "SILENCED": "SILENCIADO", "GAME MODE": "MODO JOGO", "SETTINGS": "AJUSTES", "DISK": "DISCO",
 "Nothing to show. Turn controls on under Quick settings in Miyabi's hub.": "Nada para mostrar. Ligue os controles em Ajustes rápidos, nas configurações do Miyabi.",
 "POWER MODE": "MODO DE ENERGIA", "Saver": "Econômico", "Balanced": "Equilibrado", "Performance": "Desempenho",
 "Quiet and cool": "Silencioso e frio", "Everyday use": "Uso do dia a dia", "Full speed": "Velocidade máxima",

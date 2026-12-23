@@ -105,6 +105,7 @@ Item {
                     function devices(): void { root.openDevices(""); }
                     function weather(): void { root.toggleSheet("weather", ""); }
                     function gameMode(): void { Shell.Toggles.toggleGame(); }
+                    function silence(): void { Shell.Toggles.toggleDnd(); }
                     function quick(): void { root.toggleQuick(""); }
                     function calendar(): void { root.toggleSheet("time", ""); }
                     function music(): void { root.toggleSheet("media", ""); }
@@ -2034,12 +2035,24 @@ Item {
                                         anchors { left: parent.left; right: clearBtn.left; verticalCenter: parent.verticalCenter }
                                         pal: hp
                                         k: panel.uiScale
-                                        text: root.notifList.length > 0 ? root.notifList.length + " " + L.t("WAITING") : L.t("ALL QUIET")
+                                        text: root.notifList.length > 0 ? root.notifList.length + " " + L.t("WAITING") : Shell.Toggles.dnd ? L.t("SILENCED") : L.t("ALL QUIET")
+                                    }
+                                    // Silence, the same switch as in quick settings: no pop-ups, the notes still land here.
+                                    ActionButton {
+                                        id: silenceBtn
+                                        anchors { right: parent.right; verticalCenter: parent.verticalCenter }
+                                        pal: hp
+                                        k: panel.uiScale
+                                        implicitHeight: 28 * panel.uiScale
+                                        implicitWidth: 34 * panel.uiScale
+                                        primary: Shell.Toggles.dnd
+                                        icon: Shell.Toggles.dnd ? "notifications_off" : "notifications"
+                                        onActivated: Shell.Toggles.toggleDnd()
                                     }
                                     ActionButton {
                                         id: clearBtn
                                         visible: root.notifList.length > 0
-                                        anchors { right: parent.right; verticalCenter: parent.verticalCenter }
+                                        anchors { right: silenceBtn.left; rightMargin: 6 * panel.uiScale; verticalCenter: parent.verticalCenter }
                                         pal: hp
                                         k: panel.uiScale
                                         implicitHeight: 28 * panel.uiScale
@@ -2054,7 +2067,7 @@ Item {
                                     topPadding: 14 * panel.uiScale
                                     bottomPadding: 18 * panel.uiScale
                                     spacing: 6 * panel.uiScale
-                                    MiyabiIcon { anchors.horizontalCenter: parent.horizontalCenter; text: "notifications"; color: hp.inkFaint; font.pixelSize: 38 * panel.uiScale }
+                                    MiyabiIcon { anchors.horizontalCenter: parent.horizontalCenter; text: Shell.Toggles.dnd ? "notifications_off" : "notifications"; color: hp.inkFaint; font.pixelSize: 38 * panel.uiScale }
                                     Text { anchors.horizontalCenter: parent.horizontalCenter; text: L.t("Nothing waiting for you"); color: hp.inkMuted; font.family: hp.text; font.pixelSize: 12 * panel.uiScale }
                                 }
                                 Flickable {
