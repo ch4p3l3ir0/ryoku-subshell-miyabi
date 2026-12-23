@@ -204,7 +204,7 @@ Item {
                 key: String(n.id !== undefined ? n.id : "i" + i) + "|" + app,
                 app: app.length ? app : L.t("System"),
                 summary: String(n.summary || ""),
-                body: String(n.body || "").replace(/<[^>]*>/g, "").replace(/\s+/g, " ").trim(),
+                body: String(n.body || "").replace(/<[^>]*>/g, "").replace(/&(amp|lt|gt|quot|#39);/g, (all, e) => ({ amp: "&", lt: "<", gt: ">", quot: "\"" })[e] || "'").replace(/\s+/g, " ").trim(),
                 note: n,
                 urgent: n.urgency === 2,
                 glyph: HD.stampGlyph(app),

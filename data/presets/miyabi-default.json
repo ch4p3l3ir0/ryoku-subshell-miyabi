@@ -1,6 +1,8 @@
 {
   "components": {
     "bar": "miyabi",
+    "notification": "miyabi-note",
+    "osd": "miyabi-osd",
     "sidebar": "miyabi-quick"
   },
   "settings": {}

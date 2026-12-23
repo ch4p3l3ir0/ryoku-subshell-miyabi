@@ -1,0 +1,3 @@
+#:schema ../../../../../../schema/component.schema.json
+name = "Miyabi Note"
+description = "Notifications as paper notes with the app's stamp and a line of ink that runs out; the seal's red is kept for the urgent ones."

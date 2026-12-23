@@ -1,0 +1,3 @@
+#:schema ../../../../../../schema/component.schema.json
+name = "Miyabi Level"
+description = "Volume, microphone and brightness as a slip of paper: the kanji, a stroke of ink and the figure."
