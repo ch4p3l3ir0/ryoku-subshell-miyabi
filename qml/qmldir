@@ -23,6 +23,7 @@ DeviceBatteries DeviceBatteries.qml
 DevicesPage DevicesPage.qml
 WeatherPage WeatherPage.qml
 QuickVitals QuickVitals.qml
+QuickAiUsage QuickAiUsage.qml
 QuickPower QuickPower.qml
 QuickSession QuickSession.qml
 QuickMonitors QuickMonitors.qml

@@ -57,6 +57,7 @@ var QUICK = [
     { id: "game", label: "Game mode", desc: "Ryoku's game mode.", kana: "遊" },
     { id: "settings", label: "Settings", desc: "Opens Ryoku Settings.", kana: "調" },
     { id: "vitals", label: "System figures", desc: "Processor, graphics, memory, temperature and disk, as plain numbers.", kana: "体" },
+    { id: "ai", label: "Claude usage", desc: "The 5 hour and weekly limits of a Claude plan. Reads them with Claude Code's login; hidden without it.", kana: "知" },
     { id: "power", label: "Power mode", desc: "Saver, balanced or performance.", kana: "電" },
     { id: "session", label: "Session buttons", desc: "Lock, sleep, log out, restart and power off. The last three are held to confirm.", kana: "切" }
 ];

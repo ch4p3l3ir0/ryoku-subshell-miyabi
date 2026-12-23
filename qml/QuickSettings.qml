@@ -100,6 +100,13 @@ Item {
             live: root.live && root.wants("vitals")
         }
 
+        QuickAiUsage {
+            visible: root.wants("ai") && available
+            pal: root.pal
+            k: root.k
+            live: root.live && root.wants("ai")
+        }
+
         // Levels sit together on one raised card.
         Style.StyleRect {
             visible: root.anySlider

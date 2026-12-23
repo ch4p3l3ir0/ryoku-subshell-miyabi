@@ -9,6 +9,8 @@ A personal paper-and-ink bar for Ryoku on niri. The name means refined elegance.
 - App icons on each workspace, in the order of niri's columns.
 - The clock on the exact middle of the screen, the weather beside it.
 - Batteries of wireless devices as kanji and a percentage, with no other app running.
+- Quick settings show how much of a Claude plan is used (5 hours and week), through
+  Ryoku's own collector and Claude Code's login; hidden without them.
 - A tray that is always open; left and right click both open an app's menu.
 - Sheets that open at the button you click.
 
