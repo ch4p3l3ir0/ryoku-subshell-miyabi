@@ -47,7 +47,7 @@ Item {
 
     function px(v) { return Math.round(v * tray.unit) }
 
-    readonly property int count: Shell.Tray.items.length
+    readonly property int count: ordered.length
     readonly property bool shown: count > 0
 
     readonly property int cell: px(26)
@@ -99,6 +99,7 @@ Item {
     // always come last, right of the app icons, whatever opens or closes.
     readonly property var ordered: {
         const all = Shell.Tray.items;
+        if (Shell.Toggles.gameMode) return all.filter(it => tray.isBattery(it));
         return all.filter(it => !tray.isBattery(it)).concat(all.filter(it => tray.isBattery(it)));
     }
     function isBattery(item) { return !!(tray.batteries && item && item.id === tray.batteries.itemId) }

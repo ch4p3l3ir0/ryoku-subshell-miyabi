@@ -97,6 +97,12 @@ Item {
     readonly property var configuredCenterIds: pal.centerKey.length ? pal.centerKey.split(",") : []
     readonly property var configuredRightIds: pal.rightKey.length ? pal.rightKey.split(",") : []
 
+    // Game mode leaves the clock, the device batteries and the volume, and 設,
+    // which is where game mode is switched off again.
+    readonly property bool gaming: Shell.Toggles.gameMode
+    function essential(ids) {
+        return root.gaming ? ids.filter(id => ["quick", "clock", "tray", "status"].indexOf(id) >= 0) : ids
+    }
     function effectiveLane(base, laneName) {
         const out = []
         for (let i = 0; i < base.length; ++i) {
@@ -117,9 +123,9 @@ Item {
         return out
     }
 
-    readonly property var leftIds: effectiveLane(configuredLeftIds, "left")
-    readonly property var centerIds: effectiveLane(configuredCenterIds, "center")
-    readonly property var rightIds: effectiveLane(configuredRightIds, "right")
+    readonly property var leftIds: essential(effectiveLane(configuredLeftIds, "left"))
+    readonly property var centerIds: essential(effectiveLane(configuredCenterIds, "center"))
+    readonly property var rightIds: essential(effectiveLane(configuredRightIds, "right"))
     readonly property bool quickOnRight: rightIds.indexOf("quick") >= 0
 
     function moduleStyle(id) { return pal.moduleStyle(String(id)) }

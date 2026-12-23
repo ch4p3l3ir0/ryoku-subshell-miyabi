@@ -100,6 +100,8 @@ Item {
                     function openSettings(): void { root.hubOpen = true; }
                     function devices(): void { root.openDevices(""); }
                     function weather(): void { root.toggleSheet("weather", ""); }
+                    function gameMode(): void { Shell.Toggles.toggleGame(); }
+                    function calendar(): void { root.toggleSheet("time", ""); }
                     function openPanel(): string { return root.sheet; }
                     function sound(): void { root.toggleSheet("sound", ""); }
                     function network(): void { root.toggleSheet("network", ""); }

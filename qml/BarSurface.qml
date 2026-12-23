@@ -77,7 +77,7 @@ Item {
             level: Number(brightness.level), fill: Number(brightness.level), bars: -1, needsYou: false, link: false })
         if (battery) out.push({ key: "battery", glyph: "充", value: String(battery.percent), brief: String(battery.percent),
             level: Number(battery.level), fill: Number(battery.level), bars: -1, needsYou: !!battery.needsYou, link: false })
-        return out
+        return root.gaming ? out.filter(r => r.key === "volume") : out
     }
 
     readonly property bool still: pal.still
@@ -166,6 +166,12 @@ Item {
         if (!isRyokuPlugin(ref)) return true
         return root.pluginHost && root.pluginHost.isEnabled(root.pluginId(ref))
     }
+    // Game mode leaves the clock, the device batteries and the volume, and 設,
+    // which is where game mode is switched off again.
+    readonly property bool gaming: Shell.Toggles.gameMode
+    function essential(ids) {
+        return root.gaming ? ids.filter(id => ["quick", "clock", "tray", "status"].indexOf(id) >= 0) : ids
+    }
     function effectiveLane(base, laneName) {
         const out = []
         for (let i = 0; i < base.length; ++i) {
@@ -189,9 +195,9 @@ Item {
     // Newly-enabled plugins that have never been placed use the lane declared in
     // manifest.defaults.bar.section (right when absent). Once the user moves one,
     // MiyabiSchema persists the explicit lane and this auto-placement stops.
-    readonly property var leftIds: effectiveLane(configuredLeftIds, "left")
-    readonly property var centerIds: effectiveLane(configuredCenterIds, "center")
-    readonly property var rightIds: effectiveLane(configuredRightIds, "right")
+    readonly property var leftIds: essential(effectiveLane(configuredLeftIds, "left"))
+    readonly property var centerIds: essential(effectiveLane(configuredCenterIds, "center"))
+    readonly property var rightIds: essential(effectiveLane(configuredRightIds, "right"))
 
     // Modules that expose shared geometry/state register here.
     property Item regWorkspaces: null
