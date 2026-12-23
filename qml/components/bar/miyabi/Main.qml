@@ -1168,7 +1168,7 @@ Item {
                         // Sound, Network, Weather and Notifications are as tall as their content (header, gap and the frame's
                         // even padding around it); the other sheets keep their set height.
                         readonly property bool fitted: sheetKey === "sound" || sheetKey === "network" || sheetKey === "weather"
-                            || sheetKey === "notices" || sheetKey === "media"
+                            || sheetKey === "notices" || sheetKey === "media" || sheetKey === "time"
                         readonly property real sheetHeight: fitted && pageLoader.item && pageLoader.item.implicitHeight > 0
                             ? Math.round(pageLoader.item.implicitHeight + 52 * uiScale + 2 * sheet.inner)
                             : meta.h * uiScale
@@ -1820,7 +1820,15 @@ Item {
                             Item {
                                 id: tp
                                 width: pageLoader.width
-                                height: pageLoader.height
+                                // The two columns are always as tall as each other: the day's side sets the
+                                // height (with room for a holiday, so it does not jump from month to month),
+                                // and the weeks spread over it. The sheet follows.
+                                readonly property real feastH: 42 * panel.uiScale
+                                readonly property real bodyH: Math.max(headH + 6 * 28 * panel.uiScale,
+                                    today.implicitHeight + (feast.visible ? 0 : feastH + today.spacing))
+                                readonly property real headH: (26 + 6 + 16 + 6) * panel.uiScale
+                                readonly property real cellH: (bodyH - headH) / 6
+                                implicitHeight: bodyH + 16 * panel.uiScale + timerCard.implicitHeight
                                 // Months away from the current one; the month title jumps back.
                                 property int monthOffset: 0
                                 readonly property var shown: Cal.shiftMonth(root.now, monthOffset)
@@ -1848,7 +1856,9 @@ Item {
 
                                 TimerCard {
                                     id: timerCard
-                                    anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
+                                    y: tp.bodyH + 16 * panel.uiScale
+                                    width: parent.width
+                                    height: implicitHeight
                                     pal: hp
                                     k: panel.uiScale
                                     timer: countdown.item
@@ -1856,6 +1866,7 @@ Item {
 
                                 Column {
                                     id: today
+                                    y: Math.round((tp.bodyH - height) / 2)
                                     width: 140 * panel.uiScale
                                     spacing: 2 * panel.uiScale
                                     Eyebrow { width: parent.width; pal: hp; k: panel.uiScale; text: root.now.toLocaleDateString(L.locale(), "dddd").toUpperCase() }
@@ -1876,30 +1887,37 @@ Item {
                                             Text { text: L.t(seasonMark.season.image).toLowerCase(); color: hp.inkMuted; font.family: hp.text; font.pixelSize: 11 * panel.uiScale }
                                         }
                                     }
-                                    Item { width: 1; height: 12 * panel.uiScale; visible: tp.named !== null }
-                                    Eyebrow {
-                                        width: parent.width
+                                    Item {
+                                        id: feast
                                         visible: tp.named !== null
-                                        pal: hp; k: panel.uiScale
-                                        color: hp.urgent
-                                        text: tp.named ? new Date(tp.named.year, tp.named.month, tp.named.day).toLocaleDateString(L.locale(), "d MMM").toUpperCase() : ""
-                                    }
-                                    Text {
                                         width: parent.width
-                                        visible: tp.named !== null
-                                        text: tp.named ? tp.holiday(tp.named).map(h => L.t(h.name)).join(", ") : ""
-                                        textFormat: Text.PlainText
-                                        color: hp.ink
-                                        font.family: hp.text
-                                        font.pixelSize: 11 * panel.uiScale
-                                        elide: Text.ElideRight
+                                        height: tp.feastH
+                                        Column {
+                                            anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
+                                            spacing: 2 * panel.uiScale
+                                            Eyebrow {
+                                                width: parent.width
+                                                pal: hp; k: panel.uiScale
+                                                color: hp.urgent
+                                                text: tp.named ? new Date(tp.named.year, tp.named.month, tp.named.day).toLocaleDateString(L.locale(), "d MMM").toUpperCase() : ""
+                                            }
+                                            Text {
+                                                width: parent.width
+                                                text: tp.named ? tp.holiday(tp.named).map(h => L.t(h.name)).join(", ") : ""
+                                                textFormat: Text.PlainText
+                                                color: hp.ink
+                                                font.family: hp.text
+                                                font.pixelSize: 11 * panel.uiScale
+                                                elide: Text.ElideRight
+                                            }
+                                        }
                                     }
                                 }
 
                                 Rectangle {
                                     x: today.width + 12 * panel.uiScale
                                     width: 1
-                                    height: timerCard.y - 14 * panel.uiScale
+                                    height: tp.bodyH
                                     color: hp.lineSoft
                                 }
 
@@ -1970,7 +1988,7 @@ Item {
                                                 readonly property bool isToday: Cal.isToday(modelData, root.now)
                                                 readonly property bool isHoliday: { void Shell.Holidays.byDate; return tp.holiday(modelData).length > 0; }
                                                 width: tp.cellW
-                                                height: 30 * panel.uiScale
+                                                height: tp.cellH
                                                 Style.StyleRect {
                                                     anchors.centerIn: parent
                                                     width: Math.min(parent.width, parent.height) - 3 * panel.uiScale
