@@ -33,6 +33,7 @@ AudioDevices AudioDevices.qml
 AppVolumes AppVolumes.qml
 MiyabiIcon MiyabiIcon.qml
 MiyabiTimer MiyabiTimer.qml
+MiyabiNoise MiyabiNoise.qml
 TimerCard TimerCard.qml
 InkWave InkWave.qml
 QuickCapture QuickCapture.qml

@@ -114,6 +114,8 @@ Item {
                     function network(): void { root.toggleSheet("network", ""); }
                     // a countdown in minutes; 0 stops it
                     function timer(minutes: int): void { if (minutes > 0) countdown.item.start(minutes, ""); else countdown.item.stop(); }
+                    // white, pink, brown or waves; anything else stops it
+                    function noise(kind: string): void { noise.item.play(kind); }
                     // pauses the countdown, or carries on
                     function timerPause(): void { countdown.item.toggle(); }
                     // opens the colour picker, or closes it
@@ -1027,6 +1029,11 @@ Item {
         active: root.isPrimary
         sourceComponent: Component { MiyabiTimer {} }
     }
+    Loader {
+        id: noise
+        active: root.isPrimary
+        sourceComponent: Component { MiyabiNoise {} }
+    }
 
     // Started by quick settings, or by a key through the IPC.
     Loader {
@@ -1670,6 +1677,7 @@ Item {
                                 muted: root.muted
                                 onLevelSet: (v) => root.setVolume(v)
                                 onMuteToggled: root.toggleMute()
+                                noise: noise.item
                             }
                         }
 

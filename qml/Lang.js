@@ -50,7 +50,7 @@ var PT = {
 "Mon": "Segunda", "Tue": "Terça", "Wed": "Quarta", "Thu": "Quinta", "Fri": "Sexta", "Sat": "Sábado", "Sun": "Domingo",
 "Raining now": "Chovendo agora", "Rain around": "Chuva por volta das", "No rain in the next 12 hours": "Sem chuva nas próximas 12 horas",
 // app volume, notifications, seasons
-"APPS": "APPS", "Equalizer": "Equalizador", "Not in use": "Sem uso", "Nothing was recorded": "Nada foi gravado", "SPEAK…": "FALE…", "PLAYING": "TOCANDO", "TEST": "TESTAR", "AUDIO": "ÁUDIO", "No app is playing sound": "Nenhum app tocando som",
+"APPS": "APPS", "Equalizer": "Equalizador", "Not in use": "Sem uso", "NOISE": "RUÍDO", "White": "Branco", "Pink": "Rosa", "Brown": "Marrom", "Waves": "Ondas", "The noise could not be played.": "Não foi possível tocar o ruído.", "Nothing was recorded": "Nada foi gravado", "SPEAK…": "FALE…", "PLAYING": "TOCANDO", "TEST": "TESTAR", "AUDIO": "ÁUDIO", "No app is playing sound": "Nenhum app tocando som",
 "SPRING": "PRIMAVERA", "SUMMER": "VERÃO", "AUTUMN": "OUTONO", "WINTER": "INVERNO",
 "cherry blossom": "cerejeira", "firefly": "vaga-lume", "maple": "bordo",
 // hub: sections

@@ -18,6 +18,8 @@ Column {
     // The output, as the bar has it.
     property real level: 0
     property bool muted: false
+    // The noise player of the bar (MiyabiNoise).
+    property var noise: null
     signal levelSet(real level)
     signal muteToggled()
 
@@ -60,6 +62,43 @@ Column {
         }
     }
 
+    // One choice of a few: an icon over its name.
+    component Tile: Style.StyleRect {
+        id: tile
+        property bool on: false
+        property string icon: ""
+        property string label: ""
+        signal used()
+        height: page.px(50)
+        radius: page.px(page.pal.radiusM)
+        color: on ? page.pal.sealTint : (area.pressed ? page.pal.press : (area.containsMouse ? page.pal.hover : page.pal.raised))
+        border.width: 1
+        border.color: on ? page.pal.sealEdge : (area.containsMouse ? page.pal.lineStrong : page.pal.lineSoft)
+        Behavior on color { enabled: page.pal.animate; ColorAnimation { duration: 120 } }
+        Column {
+            anchors { left: parent.left; right: parent.right; margins: page.px(5); verticalCenter: parent.verticalCenter }
+            spacing: page.px(3)
+            MiyabiIcon {
+                anchors.horizontalCenter: parent.horizontalCenter
+                text: tile.icon
+                fill: tile.on ? 1 : 0
+                color: tile.on ? page.pal.ink : page.pal.inkMuted
+                font.pixelSize: page.px(19)
+            }
+            Text {
+                width: parent.width
+                horizontalAlignment: Text.AlignHCenter
+                text: tile.label
+                color: tile.on ? page.pal.ink : page.pal.inkMuted
+                font.family: page.pal.text
+                font.pixelSize: page.px(9.5)
+                font.weight: tile.on ? Font.DemiBold : Font.Normal
+                elide: Text.ElideRight
+            }
+        }
+        MouseArea { id: area; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: tile.used() }
+    }
+
     // Names the devices for the buttons; draws nothing.
     AudioDevices { id: names; pal: page.pal; k: page.k }
 
@@ -73,45 +112,13 @@ Column {
             spacing: page.px(6)
             Repeater {
                 model: page.outputs
-                Style.StyleRect {
-                    id: out
+                Tile {
                     required property var modelData
-                    readonly property bool on: !!Shell.Audio.sink && Shell.Audio.sink.name === modelData.name
                     width: Math.floor((outs.width - (outs.columns - 1) * outs.spacing) / outs.columns)
-                    height: page.px(50)
-                    radius: page.px(page.pal.radiusM)
-                    color: on ? page.pal.sealTint : (outArea.pressed ? page.pal.press : (outArea.containsMouse ? page.pal.hover : page.pal.raised))
-                    border.width: 1
-                    border.color: on ? page.pal.sealEdge : (outArea.containsMouse ? page.pal.lineStrong : page.pal.lineSoft)
-                    Behavior on color { enabled: page.pal.animate; ColorAnimation { duration: 120 } }
-                    Column {
-                        anchors { left: parent.left; right: parent.right; margins: page.px(5); verticalCenter: parent.verticalCenter }
-                        spacing: page.px(3)
-                        MiyabiIcon {
-                            anchors.horizontalCenter: parent.horizontalCenter
-                            text: names.iconOf(out.modelData)
-                            fill: out.on ? 1 : 0
-                            color: out.on ? page.pal.ink : page.pal.inkMuted
-                            font.pixelSize: page.px(19)
-                        }
-                        Text {
-                            width: parent.width
-                            horizontalAlignment: Text.AlignHCenter
-                            text: names.nameOf(out.modelData)
-                            color: out.on ? page.pal.ink : page.pal.inkMuted
-                            font.family: page.pal.text
-                            font.pixelSize: page.px(9.5)
-                            font.weight: out.on ? Font.DemiBold : Font.Normal
-                            elide: Text.ElideRight
-                        }
-                    }
-                    MouseArea {
-                        id: outArea
-                        anchors.fill: parent
-                        hoverEnabled: true
-                        cursorShape: Qt.PointingHandCursor
-                        onClicked: Shell.Audio.setOutput(out.modelData)
-                    }
+                    on: !!Shell.Audio.sink && Shell.Audio.sink.name === modelData.name
+                    icon: names.iconOf(modelData)
+                    label: names.nameOf(modelData)
+                    onUsed: Shell.Audio.setOutput(modelData)
                 }
             }
         }
@@ -339,6 +346,54 @@ Column {
                 }
                 onExited: code => page.check = code === 3 ? "failed" : ""
             }
+        }
+    }
+
+    // Steady noise; it goes on after the sheet closes, until its button is pressed again.
+    Card {
+        visible: page.noise !== null
+        Eyebrow { width: parent.width; pal: page.pal; k: page.k; text: L.t("NOISE") }
+        Row {
+            id: noises
+            width: parent.width
+            spacing: page.px(6)
+            Repeater {
+                model: [
+                    { kind: "white", icon: "grain", label: L.t("White") },
+                    { kind: "pink", icon: "rainy", label: L.t("Pink") },
+                    { kind: "brown", icon: "airwave", label: L.t("Brown") },
+                    { kind: "waves", icon: "waves", label: L.t("Waves") }
+                ]
+                Tile {
+                    required property var modelData
+                    width: Math.floor((noises.width - 3 * noises.spacing) / 4)
+                    on: page.noise !== null && page.noise.kind === modelData.kind
+                    icon: modelData.icon
+                    label: modelData.label
+                    onUsed: page.noise.toggle(modelData.kind)
+                }
+            }
+        }
+        LevelRow {
+            readonly property var stream: page.noise ? page.noise.stream : null
+            visible: stream !== null && !!stream.audio
+            pal: page.pal
+            k: page.k
+            arrowRoom: true
+            icon: "stop"
+            glyphIsButton: true
+            level: stream && stream.audio ? Math.max(0, Math.min(1, stream.audio.volume)) : 0
+            readout: Math.round(level * 100) + "%"
+            onMoved: v => Shell.Audio.setNodeVolume(stream, v)
+            onGlyphClicked: page.noise.play("")
+        }
+        Text {
+            visible: page.noise !== null && page.noise.failed
+            width: parent.width
+            text: L.t("The noise could not be played.")
+            color: page.pal.urgent
+            font.family: page.pal.text
+            font.pixelSize: page.px(12)
         }
     }
 
