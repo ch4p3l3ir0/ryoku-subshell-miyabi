@@ -1743,39 +1743,12 @@ Item {
 
                         Component {
                             id: networkPage
-                            Column {
+                            NetworkPage {
                                 width: pageLoader.width
-                                spacing: 14 * panel.uiScale
-                                Style.StyleRect {
-                                    width: parent.width
-                                    height: 84 * panel.uiScale
-                                    radius: hp.radiusM * panel.uiScale
-                                    color: hp.raised
-                                    border.width: 1
-                                    border.color: hp.lineSoft
-                                    Rectangle {
-                                        id: netDot
-                                        anchors { left: parent.left; leftMargin: 16 * panel.uiScale; verticalCenter: parent.verticalCenter }
-                                        width: 10 * panel.uiScale
-                                        height: width
-                                        radius: width / 2
-                                        color: root.activeConnection === "Offline" ? hp.urgent : hp.seal
-                                    }
-                                    Column {
-                                        anchors { left: netDot.right; right: parent.right; leftMargin: 14 * panel.uiScale; rightMargin: 16 * panel.uiScale; verticalCenter: parent.verticalCenter }
-                                        spacing: 3 * panel.uiScale
-                                        Eyebrow { width: parent.width; pal: hp; k: panel.uiScale; text: L.t("ACTIVE CONNECTION") }
-                                        Text { width: parent.width; text: L.t(root.activeConnection); color: hp.ink; font.family: hp.display; font.pixelSize: 22 * panel.uiScale; elide: Text.ElideRight }
-                                        Text { width: parent.width; text: root.activeConnection === "Offline" ? L.t("No active connection.") : L.t("Connected via NetworkManager."); color: hp.inkMuted; font.family: hp.text; font.pixelSize: 11 * panel.uiScale; elide: Text.ElideRight }
-                                    }
-                                }
-                                ActionButton {
-                                    pal: hp
-                                    k: panel.uiScale
-                                    icon: "refresh"
-                                    text: L.t("REFRESH")
-                                    onActivated: { if (!netProbe.running) netProbe.running = true; }
-                                }
+                                pal: hp
+                                k: panel.uiScale
+                                name: root.activeConnection
+                                onChanged: if (!netProbe.running) netProbe.running = true
                             }
                         }
 
