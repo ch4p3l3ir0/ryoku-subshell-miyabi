@@ -196,6 +196,8 @@ Item {
                 key: String(n.id !== undefined ? n.id : "i" + i) + "|" + app,
                 app: app.length ? app : L.t("System"),
                 summary: String(n.summary || ""),
+                body: String(n.body || "").replace(/<[^>]*>/g, "").replace(/\s+/g, " ").trim(),
+                note: n,
                 urgent: n.urgency === 2,
                 glyph: HD.stampGlyph(app),
                 tilt: HD.tilt(app + "|" + (n.id !== undefined ? n.id : i) + "|" + (n.summary || ""))
@@ -234,6 +236,22 @@ Item {
     // Removes every waiting notification from the shell's own list, so the
     // stamps and the count empty out. Uses the service's own "clear all" when
     // it has one, otherwise dismisses each tracked notification one by one.
+    // A click on a notification: what the app itself offers for it, then its
+    // window in front (niri does not let an app raise itself), then it is done.
+    function openNotification(n) {
+        if (!n) return;
+        const names = [n.desktopEntry, n.appName].map(x => String(x || "").toLowerCase()).filter(x => x.length > 2);
+        const own = (n.actions || []).find(a => a && a.identifier === "default");
+        if (own) own.invoke();
+        const win = (Wm.windows || []).find(w => {
+            const id = String(w.appId || "").toLowerCase();
+            return id.length > 2 && names.some(x => id.indexOf(x) >= 0 || x.indexOf(id) >= 0);
+        });
+        if (win) Wm.focusWindow(win.id);
+        Shell.Notifs.dismiss(n);
+        root.closeSheet();
+    }
+
     function clearNotifications() {
         const svc = Shell.Notifs;
         if (!svc) return;
@@ -1913,7 +1931,7 @@ Item {
                                                 id: note
                                                 required property var modelData
                                                 width: noteColumn.width
-                                                height: 48 * panel.uiScale
+                                                height: (note.modelData.body.length > 0 ? 64 : 48) * panel.uiScale
                                                 radius: hp.radiusM * panel.uiScale
                                                 color: noteArea.containsMouse ? hp.hover : hp.raised
                                                 border.width: 1
@@ -1928,12 +1946,33 @@ Item {
                                                     Text { anchors.centerIn: parent; text: String(note.modelData.glyph); color: note.modelData.urgent ? hp.onSeal : hp.seal; font.family: hp.display; font.pixelSize: 14 * panel.uiScale }
                                                 }
                                                 Column {
-                                                    anchors { left: noteBadge.right; right: parent.right; leftMargin: 12 * panel.uiScale; rightMargin: 12 * panel.uiScale; verticalCenter: parent.verticalCenter }
+                                                    anchors { left: noteBadge.right; right: parent.right; leftMargin: 12 * panel.uiScale; rightMargin: 40 * panel.uiScale; verticalCenter: parent.verticalCenter }
                                                     spacing: 2 * panel.uiScale
-                                                    Eyebrow { width: parent.width; pal: hp; k: panel.uiScale; text: String(note.modelData.app).toUpperCase() }
+                                                    Eyebrow { width: parent.width; pal: hp; k: panel.uiScale; text: String(note.modelData.app).toUpperCase() + " · " + Shell.Notifs.shortTimeLabel(note.modelData.note, root.now.getTime()) }
                                                     Text { width: parent.width; text: note.modelData.summary; color: hp.ink; font.family: hp.text; font.pixelSize: 12 * panel.uiScale; elide: Text.ElideRight }
+                                                    Text { visible: text.length > 0; width: parent.width; text: note.modelData.body; textFormat: Text.PlainText; color: hp.inkMuted; font.family: hp.text; font.pixelSize: 11 * panel.uiScale; elide: Text.ElideRight }
                                                 }
-                                                MouseArea { id: noteArea; anchors.fill: parent; hoverEnabled: true }
+                                                MouseArea {
+                                                    id: noteArea
+                                                    anchors.fill: parent
+                                                    hoverEnabled: true
+                                                    cursorShape: Qt.PointingHandCursor
+                                                    onClicked: root.openNotification(note.modelData.note)
+                                                }
+                                                Style.MaterialIcon {
+                                                    anchors { right: parent.right; rightMargin: 12 * panel.uiScale; verticalCenter: parent.verticalCenter }
+                                                    text: "close"
+                                                    color: dropArea.containsMouse ? hp.ink : hp.inkFaint
+                                                    font.pixelSize: 17 * panel.uiScale
+                                                    MouseArea {
+                                                        id: dropArea
+                                                        anchors.fill: parent
+                                                        anchors.margins: -8 * panel.uiScale
+                                                        hoverEnabled: true
+                                                        cursorShape: Qt.PointingHandCursor
+                                                        onClicked: Shell.Notifs.dismiss(note.modelData.note)
+                                                    }
+                                                }
                                             }
                                         }
                                     }
