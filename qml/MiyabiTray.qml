@@ -99,8 +99,11 @@ Item {
     // always come last, right of the app icons, whatever opens or closes.
     readonly property var ordered: {
         const all = Shell.Tray.items;
-        if (Shell.Toggles.gameMode) return all.filter(it => tray.isBattery(it));
-        return all.filter(it => !tray.isBattery(it)).concat(all.filter(it => tray.isBattery(it)));
+        // BatteryHub does not stop a second copy of itself, and each copy adds
+        // an item with the same readings: only the first one is drawn.
+        const battery = all.filter(it => tray.isBattery(it)).slice(0, 1);
+        if (Shell.Toggles.gameMode) return battery;
+        return all.filter(it => !tray.isBattery(it)).concat(battery);
     }
     function isBattery(item) { return !!(tray.batteries && item && item.id === tray.batteries.itemId) }
 
