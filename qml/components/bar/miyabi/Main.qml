@@ -1925,7 +1925,7 @@ Item {
                                     topPadding: 14 * panel.uiScale
                                     bottomPadding: 18 * panel.uiScale
                                     spacing: 6 * panel.uiScale
-                                    Style.MaterialIcon { anchors.horizontalCenter: parent.horizontalCenter; text: "notifications"; color: hp.inkFaint; font.pixelSize: 38 * panel.uiScale }
+                                    MiyabiIcon { anchors.horizontalCenter: parent.horizontalCenter; text: "notifications"; color: hp.inkFaint; font.pixelSize: 38 * panel.uiScale }
                                     Text { anchors.horizontalCenter: parent.horizontalCenter; text: L.t("Nothing waiting for you"); color: hp.inkMuted; font.family: hp.text; font.pixelSize: 12 * panel.uiScale }
                                 }
                                 Flickable {
@@ -1975,7 +1975,7 @@ Item {
                                                     cursorShape: Qt.PointingHandCursor
                                                     onClicked: root.openNotification(note.modelData.note)
                                                 }
-                                                Style.MaterialIcon {
+                                                MiyabiIcon {
                                                     anchors { right: parent.right; rightMargin: 12 * panel.uiScale; verticalCenter: parent.verticalCenter }
                                                     text: "close"
                                                     color: dropArea.containsMouse ? hp.ink : hp.inkFaint

@@ -50,7 +50,7 @@ Column {
             radius: root.px(root.pal.radiusS + 2)
             color: on ? root.pal.sealTint : (area.pressed ? root.pal.press : (area.containsMouse ? root.pal.hover : "transparent"))
             Behavior on color { enabled: root.pal.animate; ColorAnimation { duration: 120 } }
-            Style.MaterialIcon {
+            MiyabiIcon {
                 id: kind
                 anchors { left: parent.left; leftMargin: root.px(8); verticalCenter: parent.verticalCenter }
                 text: Shell.Audio.nodeIcon(row.modelData)
@@ -67,7 +67,7 @@ Column {
                 font.weight: row.on ? Font.DemiBold : Font.Normal
                 elide: Text.ElideRight
             }
-            Style.MaterialIcon {
+            MiyabiIcon {
                 id: tick
                 anchors { right: parent.right; rightMargin: root.px(8); verticalCenter: parent.verticalCenter }
                 visible: row.on

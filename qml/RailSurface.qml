@@ -652,7 +652,7 @@ Item {
             Column {
                 id: skyCol
                 anchors.centerIn: parent
-                Style.MaterialIcon {
+                MiyabiIcon {
                     anchors.horizontalCenter: parent.horizontalCenter
                     text: Sky.symbol(Shell.Weather.current ? Shell.Weather.current.code : null, Shell.Weather.isDay)
                     fill: 1; color: root.pal.inkMuted; font.pixelSize: root.px(16)

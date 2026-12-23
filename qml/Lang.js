@@ -25,7 +25,7 @@ var PT = {
 // media
 "NOW PLAYING": "TOCANDO AGORA", "Nothing playing": "Nada tocando", "No media player available": "Nenhum player disponível",
 "PREV": "ANTERIOR", "PAUSE": "PAUSAR", "PLAY": "TOCAR", "NEXT": "PRÓXIMA",
-"Equalizer": "Equalizador", "Flat": "Plano", "Bass": "Graves", "Treble": "Agudos", "Classic": "Clássico", "Play something and it shows up here": "Toque algo e aparece aqui", "Media": "Mídia", "ON": "LIGADO", "OFF": "DESLIGADO",
+"EQUALIZER": "EQUALIZADOR", "Flat": "Plano", "Bass": "Graves", "Treble": "Agudos", "Classic": "Clássico", "Play something and it shows up here": "Toque algo e aparece aqui", "Media": "Mídia", "ON": "LIGADO", "OFF": "DESLIGADO",
 // quick settings
 "Quick settings": "Ajustes rápidos", "MIYABI · EVERYDAY CONTROLS": "MIYABI · CONTROLES DO DIA A DIA",
 "On": "Ligado", "Off": "Desligado", "Live": "Ligado", "MICROPHONE": "MICROFONE", "STAY AWAKE": "MANTER ATIVO", "NIGHT LIGHT": "LUZ NOTURNA",

@@ -59,7 +59,7 @@ Row {
             Column {
                 anchors.centerIn: parent
                 spacing: root.px(3)
-                Style.MaterialIcon {
+                MiyabiIcon {
                     anchors.horizontalCenter: parent.horizontalCenter
                     text: btn.modelData.icon
                     color: root.pal.ink

@@ -34,7 +34,7 @@ Style.StyleRect {
         id: content
         anchors.centerIn: parent
         spacing: root.px(7)
-        Style.MaterialIcon {
+        MiyabiIcon {
             visible: root.icon.length > 0
             anchors.verticalCenter: parent.verticalCenter
             text: root.icon

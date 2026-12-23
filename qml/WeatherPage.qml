@@ -63,7 +63,7 @@ Column {
         visible: Shell.Weather.available && Shell.Weather.hourly.length > 0
         spacing: page.px(7)
         readonly property var rain: Sky.rain(Shell.Weather.hourly)
-        Style.MaterialIcon {
+        MiyabiIcon {
             anchors.verticalCenter: parent.verticalCenter
             text: "umbrella"
             fill: parent.rain ? 1 : 0
@@ -99,7 +99,7 @@ Column {
                     width: hours.width / 6
                     spacing: page.px(4)
                     Eyebrow { width: parent.width; horizontalAlignment: Text.AlignHCenter; pal: page.pal; k: page.k; font.letterSpacing: 0; text: String(hour.modelData.time || "").toUpperCase() }
-                    Style.MaterialIcon {
+                    MiyabiIcon {
                         width: parent.width; horizontalAlignment: Text.AlignHCenter
                         text: Sky.symbol(hour.modelData.code, hour.modelData.isDay)
                         color: page.pal.ink; fill: 1; font.pixelSize: page.px(20)
@@ -138,7 +138,7 @@ Column {
                         text: String(day.modelData.day || "")
                         color: page.pal.ink; font.family: page.pal.text; font.pixelSize: page.px(12); elide: Text.ElideRight
                     }
-                    Style.MaterialIcon {
+                    MiyabiIcon {
                         anchors.centerIn: parent
                         text: Sky.symbol(day.modelData.code, true)
                         color: page.pal.ink; fill: 1; font.pixelSize: page.px(18)

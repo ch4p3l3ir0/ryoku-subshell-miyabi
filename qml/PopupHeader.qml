@@ -38,7 +38,7 @@ Item {
             font.family: root.pal.jp
             font.pixelSize: root.px(19)
         }
-        Style.MaterialIcon {
+        MiyabiIcon {
             anchors.centerIn: parent
             visible: root.icon.length > 0
             text: root.icon

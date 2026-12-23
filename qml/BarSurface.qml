@@ -1319,7 +1319,7 @@ Item {
                 id: bellRow
                 anchors.verticalCenter: parent.verticalCenter
                 spacing: root.px(4)
-                Style.MaterialIcon {
+                MiyabiIcon {
                     id: bell
                     anchors.verticalCenter: parent.verticalCenter
                     text: Shell.Toggles.dnd ? "notifications_off" : "notifications"
@@ -1389,7 +1389,7 @@ Item {
                 id: sky
                 anchors.verticalCenter: parent.verticalCenter
                 spacing: root.px(5)
-                Style.MaterialIcon {
+                MiyabiIcon {
                     anchors.verticalCenter: parent.verticalCenter
                     text: Sky.symbol(Shell.Weather.current ? Shell.Weather.current.code : null, Shell.Weather.isDay)
                     fill: 1
@@ -1408,7 +1408,7 @@ Item {
                     font.features: { "tnum": 1 }
                 }
                 // Rain within two hours: worth knowing before going out.
-                Style.MaterialIcon {
+                MiyabiIcon {
                     readonly property var rain: Sky.rain(Shell.Weather.hourly)
                     visible: rain !== null && rain.hours > 0 && rain.hours <= 2
                     anchors.verticalCenter: parent.verticalCenter

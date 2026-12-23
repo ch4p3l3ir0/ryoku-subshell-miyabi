@@ -43,7 +43,7 @@ Column {
         view.player.position = Math.max(0, Math.min(1, fraction)) * view.lengthSec;
     }
 
-    spacing: 14 * k
+    spacing: 10 * k
 
     Timer {
         interval: 500
@@ -52,31 +52,32 @@ Column {
         onTriggered: if (view.player) view.player.positionChanged()
     }
 
-    // An icon button. `on` marks a mode that is active; `main` is the play button.
-    component Knob: Rectangle {
+    // The same button as the session row in quick settings. `main` is play,
+    // `on` a mode that is active.
+    component Knob: Style.StyleRect {
         id: knob
         property string icon: ""
         property bool on: false
         property bool main: false
         property bool usable: true
         signal pressed()
-        width: (main ? 52 : 36) * view.k
-        height: width
-        radius: main ? width / 2 : view.pal.radiusM * view.k
-        opacity: usable ? 1 : 0.35
+        width: knobs.cell
+        height: 42 * view.k
+        radius: view.pal.radiusM * view.k
+        opacity: usable ? 1 : 0.42
         color: main ? (area.containsMouse ? Qt.lighter(view.pal.seal, 1.08) : view.pal.seal)
-            : (area.pressed ? view.pal.press : (area.containsMouse ? view.pal.hover : "transparent"))
-        scale: area.pressed ? 0.94 : 1
-        Behavior on color { enabled: view.pal.animate; ColorAnimation { duration: 110 } }
-        Behavior on scale { enabled: view.pal.animate; NumberAnimation { duration: 90 } }
-        Style.MaterialIcon {
+            : on ? view.pal.sealTint
+            : (area.pressed ? view.pal.press : (area.containsMouse ? view.pal.hover : view.pal.raised))
+        border.width: 1
+        border.color: main ? "transparent" : on ? view.pal.sealEdge
+            : (area.containsMouse ? view.pal.lineStrong : view.pal.lineSoft)
+        Behavior on color { enabled: view.pal.animate; ColorAnimation { duration: 120 } }
+        MiyabiIcon {
             anchors.centerIn: parent
             text: knob.icon
             fill: 1
-            // the default outlines overlap visibly at this size
-            renderType: Text.NativeRendering
-            color: knob.main ? view.pal.onSeal : (knob.on ? view.pal.seal : (area.containsMouse ? view.pal.ink : view.pal.inkMuted))
-            font.pixelSize: (knob.main ? 30 : 22) * view.k
+            color: knob.main ? view.pal.onSeal : view.pal.ink
+            font.pixelSize: (knob.main ? 25 : 20) * view.k
         }
         MouseArea {
             id: area
@@ -88,150 +89,171 @@ Column {
         }
     }
 
-    Row {
+    // The track, on a card like every other sheet's.
+    Style.StyleRect {
         width: parent.width
-        spacing: 14 * view.k
-
-        Style.StyleRect {
-            id: cover
-            width: 96 * view.k
-            height: width
-            radius: view.pal.radiusM * view.k
-            color: view.pal.raised
-            border.width: 1
-            border.color: view.pal.lineSoft
-            clip: true
-            Image {
-                id: sleeve
-                anchors.fill: parent
-                anchors.margins: 1
-                source: view.player ? (view.player.trackArtUrl || "") : ""
-                fillMode: Image.PreserveAspectCrop
-                sourceSize: Qt.size(width * 2, height * 2)
-                asynchronous: true
-                smooth: true
-            }
-            Style.MaterialIcon {
-                anchors.centerIn: parent
-                visible: sleeve.status !== Image.Ready
-                text: view.player ? "music_note" : "music_off"
-                fill: 1
-                color: view.pal.inkFaint
-                font.pixelSize: 38 * view.k
-            }
-        }
+        height: track.implicitHeight + 20 * view.k
+        radius: view.pal.radiusM * view.k
+        color: view.pal.raised
+        border.width: 1
+        border.color: view.pal.lineSoft
 
         Column {
-            anchors.verticalCenter: parent.verticalCenter
-            width: parent.width - cover.width - parent.spacing
-            spacing: 4 * view.k
-            Text {
-                width: parent.width
-                text: view.player ? view.trackTitle : L.t("Nothing playing")
-                color: view.pal.ink
-                font.family: view.pal.display
-                font.pixelSize: 20 * view.k
-                wrapMode: Text.Wrap
-                maximumLineCount: 2
-                elide: Text.ElideRight
-            }
-            Text {
-                width: parent.width
-                visible: text.length > 0
-                text: view.player ? view.trackArtist : L.t("Play something and it shows up here")
-                color: view.pal.inkMuted
-                font.family: view.pal.text
-                font.pixelSize: 12 * view.k
-                elide: Text.ElideRight
-            }
-        }
-    }
+            id: track
+            anchors { left: parent.left; right: parent.right; top: parent.top; margins: 10 * view.k }
+            spacing: 8 * view.k
 
-    Column {
-        visible: view.player !== null
-        width: parent.width
-        spacing: 5 * view.k
-
-        Item {
-            width: parent.width
-            visible: view.lengthSec > 0
-                height: 17 * view.k
-
-            Rectangle {
-                anchors.verticalCenter: parent.verticalCenter
+            Row {
                 width: parent.width
-                height: 5 * view.k
-                radius: height / 2
-                color: view.pal.hover
-                border.width: 1
-                border.color: view.pal.lineSoft
-            }
-            Rectangle {
-                anchors.verticalCenter: parent.verticalCenter
-                width: parent.width * view.progress
-                height: 5 * view.k
-                radius: height / 2
-                color: view.pal.seal
-            }
-            Rectangle {
-                visible: view.seekable
-                x: Math.max(0, Math.min(parent.width - width, parent.width * view.progress - width / 2))
-                anchors.verticalCenter: parent.verticalCenter
-                width: 10 * view.k
-                height: width
-                radius: width / 2
-                color: view.pal.ink
-            }
-            MouseArea {
-                anchors.fill: parent
-                enabled: view.seekable
-                preventStealing: true
-                cursorShape: Qt.PointingHandCursor
-                function fractionAt(x) { return Math.max(0, Math.min(1, x / width)); }
-                onPressed: mouse => view.draggingFraction = fractionAt(mouse.x)
-                onPositionChanged: mouse => { if (pressed) view.draggingFraction = fractionAt(mouse.x); }
-                onReleased: mouse => {
-                    view.seekTo(fractionAt(mouse.x));
-                    view.draggingFraction = -1;
+                spacing: 12 * view.k
+
+                Style.StyleRect {
+                    id: cover
+                    width: 68 * view.k
+                    height: width
+                    radius: (view.pal.radiusS + 2) * view.k
+                    color: view.pal.hover
+                    clipContent: true
+                    Image {
+                        id: sleeve
+                        anchors.fill: parent
+                        source: view.player ? (view.player.trackArtUrl || "") : ""
+                        fillMode: Image.PreserveAspectCrop
+                        sourceSize: Qt.size(width * 2, height * 2)
+                        asynchronous: true
+                        smooth: true
+                    }
+                    MiyabiIcon {
+                        anchors.centerIn: parent
+                        visible: sleeve.status !== Image.Ready
+                        text: view.player ? "music_note" : "music_off"
+                        fill: 1
+                        color: view.pal.inkMuted
+                        font.pixelSize: 28 * view.k
+                    }
                 }
-                onCanceled: view.draggingFraction = -1
-            }
-        }
 
-        Row {
-            width: parent.width
-            Text {
-                id: elapsed
-                text: view.timeLabel(view.lengthSec > 0 ? view.progress * view.lengthSec : view.positionSec)
-                color: view.pal.inkMuted
-                font.family: view.pal.mono
-                font.pixelSize: 10 * view.k
+                Column {
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: parent.width - cover.width - parent.spacing
+                    spacing: 3 * view.k
+                    Text {
+                        width: parent.width
+                        text: view.player ? view.trackTitle : L.t("Nothing playing")
+                        color: view.pal.ink
+                        font.family: view.pal.text
+                        font.pixelSize: 15 * view.k
+                        font.weight: Font.Medium
+                        wrapMode: Text.Wrap
+                        maximumLineCount: 2
+                        elide: Text.ElideRight
+                    }
+                    Eyebrow {
+                        width: parent.width
+                        pal: view.pal
+                        k: view.k
+                        text: (view.player ? view.trackArtist : L.t("Play something and it shows up here")).toUpperCase()
+                    }
+                    // Without a length there is no bar; the time played goes here.
+                    Eyebrow {
+                        visible: view.player !== null && view.lengthSec <= 0
+                        pal: view.pal
+                        k: view.k
+                        text: view.timeLabel(view.positionSec)
+                    }
+                }
             }
-            Item { width: Math.max(0, parent.width - elapsed.implicitWidth - duration.implicitWidth); height: 1 }
-            Text {
-                id: duration
-                text: view.lengthSec > 0 ? view.timeLabel(view.lengthSec) : ""
-                color: view.pal.inkMuted
-                font.family: view.pal.mono
-                font.pixelSize: 10 * view.k
+
+            Column {
+                visible: view.player !== null && view.lengthSec > 0
+                width: parent.width
+                spacing: 5 * view.k
+
+                Item {
+                    width: parent.width
+                    visible: view.lengthSec > 0
+                        height: 17 * view.k
+
+                    Rectangle {
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: parent.width
+                        height: 5 * view.k
+                        radius: height / 2
+                        color: view.pal.hover
+                        border.width: 1
+                        border.color: view.pal.lineSoft
+                    }
+                    Rectangle {
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: parent.width * view.progress
+                        height: 5 * view.k
+                        radius: height / 2
+                        color: view.pal.seal
+                    }
+                    Rectangle {
+                        visible: view.seekable
+                        x: Math.max(0, Math.min(parent.width - width, parent.width * view.progress - width / 2))
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: 10 * view.k
+                        height: width
+                        radius: width / 2
+                        color: view.pal.ink
+                    }
+                    MouseArea {
+                        anchors.fill: parent
+                        enabled: view.seekable
+                        preventStealing: true
+                        cursorShape: Qt.PointingHandCursor
+                        function fractionAt(x) { return Math.max(0, Math.min(1, x / width)); }
+                        onPressed: mouse => view.draggingFraction = fractionAt(mouse.x)
+                        onPositionChanged: mouse => { if (pressed) view.draggingFraction = fractionAt(mouse.x); }
+                        onReleased: mouse => {
+                            view.seekTo(fractionAt(mouse.x));
+                            view.draggingFraction = -1;
+                        }
+                        onCanceled: view.draggingFraction = -1
+                    }
+                }
+
+                Row {
+                    width: parent.width
+                    Text {
+                        id: elapsed
+                        text: view.timeLabel(view.lengthSec > 0 ? view.progress * view.lengthSec : view.positionSec)
+                        color: view.pal.inkMuted
+                        font.family: view.pal.mono
+                        font.pixelSize: 10 * view.k
+                    }
+                    Item { width: Math.max(0, parent.width - elapsed.implicitWidth - duration.implicitWidth); height: 1 }
+                    Text {
+                        id: duration
+                        text: view.lengthSec > 0 ? view.timeLabel(view.lengthSec) : ""
+                        color: view.pal.inkMuted
+                        font.family: view.pal.mono
+                        font.pixelSize: 10 * view.k
+                    }
+                }
             }
         }
     }
 
     Row {
+        id: knobs
         visible: view.player !== null
-        anchors.horizontalCenter: parent.horizontalCenter
-        spacing: 10 * view.k
+        width: parent.width
+        spacing: 6 * view.k
+        readonly property bool canShuffle: view.player !== null && view.player.shuffleSupported === true
+        readonly property bool canLoop: view.player !== null && view.player.loopSupported === true
+        readonly property int cells: 3 + (canShuffle ? 1 : 0) + (canLoop ? 1 : 0)
+        readonly property real cell: (width - spacing * (cells - 1)) / cells
         Knob {
-            anchors.verticalCenter: parent.verticalCenter
-            visible: view.player !== null && view.player.shuffleSupported === true
+            visible: knobs.canShuffle
             icon: "shuffle"
             on: visible && view.player.shuffle === true
             usable: visible && view.player.canControl === true
             onPressed: view.player.shuffle = !view.player.shuffle
         }
         Knob {
-            anchors.verticalCenter: parent.verticalCenter
             icon: "skip_previous"
             usable: view.player !== null && view.player.canGoPrevious === true
             onPressed: view.mediaAction("previous")
@@ -243,14 +265,12 @@ Column {
             onPressed: view.mediaAction("playPause")
         }
         Knob {
-            anchors.verticalCenter: parent.verticalCenter
             icon: "skip_next"
             usable: view.player !== null && view.player.canGoNext === true
             onPressed: view.mediaAction("next")
         }
         Knob {
-            anchors.verticalCenter: parent.verticalCenter
-            visible: view.player !== null && view.player.loopSupported === true
+            visible: knobs.canLoop
             readonly property int loop: visible ? view.player.loopState : MprisLoopState.None
             icon: loop === MprisLoopState.Track ? "repeat_one" : "repeat"
             on: loop !== MprisLoopState.None
@@ -261,77 +281,86 @@ Column {
         }
     }
 
+    // The equalizer reads like a quick settings tile: press it for on and off,
+    // the arrow for its bands.
     Style.StyleRect {
         width: parent.width
-        height: eq.implicitHeight + 16 * view.k
+        height: eq.implicitHeight + (view.eqOpen ? 10 * view.k : 0)
         radius: view.pal.radiusM * view.k
-        color: view.pal.raised
+        color: eqArea.containsMouse && !view.eqOpen ? view.pal.hover : view.pal.raised
         border.width: 1
-        border.color: view.pal.lineSoft
+        border.color: Shell.Equalizer.on ? view.pal.sealEdge : view.pal.lineSoft
+        Behavior on color { enabled: view.pal.animate; ColorAnimation { duration: 120 } }
 
         Column {
             id: eq
-            anchors { left: parent.left; right: parent.right; top: parent.top; margins: 8 * view.k }
-            spacing: 10 * view.k
+            anchors { left: parent.left; right: parent.right; top: parent.top; leftMargin: 10 * view.k; rightMargin: 10 * view.k }
+            spacing: 6 * view.k
 
             Item {
                 width: parent.width
-                height: 32 * view.k
+                height: 54 * view.k
                 MouseArea {
                     id: eqArea
                     anchors.fill: parent
                     hoverEnabled: true
                     cursorShape: Qt.PointingHandCursor
-                    onClicked: view.eqOpen = !view.eqOpen
-                }
-                Style.MaterialIcon {
-                    id: eqIcon
-                    anchors { left: parent.left; leftMargin: 6 * view.k; verticalCenter: parent.verticalCenter }
-                    text: "graphic_eq"
-                    color: Shell.Equalizer.on ? view.pal.seal : view.pal.inkMuted
-                    font.pixelSize: 19 * view.k
-                }
-                Text {
-                    anchors { left: eqIcon.right; leftMargin: 9 * view.k; verticalCenter: parent.verticalCenter }
-                    text: L.t("Equalizer") + "  <font color='" + String(view.pal.inkMuted) + "'>"
-                        + (Shell.Equalizer.on ? L.t(Shell.Equalizer.preset) : L.t("Off")) + "</font>"
-                    textFormat: Text.StyledText
-                    color: view.pal.ink
-                    font.family: view.pal.text
-                    font.pixelSize: 13 * view.k
+                    onClicked: Shell.Equalizer.setOn(!Shell.Equalizer.on)
                 }
                 Style.StyleRect {
-                    id: toggle
-                    anchors { right: eqArrow.left; rightMargin: 8 * view.k; verticalCenter: parent.verticalCenter }
-                    width: 36 * view.k
-                    height: 20 * view.k
-                    radius: height / 2
-                    color: Shell.Equalizer.on ? view.pal.seal : view.pal.press
-                    Behavior on color { enabled: view.pal.animate; ColorAnimation { duration: 140 } }
-                    Rectangle {
-                        width: 14 * view.k
-                        height: width
-                        radius: width / 2
-                        anchors.verticalCenter: parent.verticalCenter
-                        x: Shell.Equalizer.on ? parent.width - width - 3 * view.k : 3 * view.k
-                        color: Shell.Equalizer.on ? view.pal.onSeal : view.pal.inkMuted
-                        Behavior on x { enabled: view.pal.animate; NumberAnimation { duration: 140; easing.type: Easing.OutCubic } }
-                    }
-                    MouseArea {
-                        anchors.fill: parent
-                        anchors.margins: -5 * view.k
-                        cursorShape: Qt.PointingHandCursor
-                        onClicked: Shell.Equalizer.setOn(!Shell.Equalizer.on)
+                    id: eqBadge
+                    anchors { left: parent.left; verticalCenter: parent.verticalCenter }
+                    width: 32 * view.k
+                    height: width
+                    radius: (view.pal.radiusS + 2) * view.k
+                    color: Shell.Equalizer.on ? view.pal.seal : view.pal.hover
+                    Behavior on color { enabled: view.pal.animate; ColorAnimation { duration: 120 } }
+                    MiyabiIcon {
+                        anchors.centerIn: parent
+                        text: "graphic_eq"
+                        color: Shell.Equalizer.on ? view.pal.onSeal : view.pal.ink
+                        font.pixelSize: 19 * view.k
                     }
                 }
-                Style.MaterialIcon {
-                    id: eqArrow
-                    anchors { right: parent.right; rightMargin: 4 * view.k; verticalCenter: parent.verticalCenter }
-                    text: "expand_more"
-                    rotation: view.eqOpen ? 180 : 0
-                    color: eqArea.containsMouse || view.eqOpen ? view.pal.ink : view.pal.inkMuted
-                    font.pixelSize: 20 * view.k
-                    Behavior on rotation { enabled: view.pal.animate; NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
+                Column {
+                    anchors { left: eqBadge.right; leftMargin: 10 * view.k; verticalCenter: parent.verticalCenter }
+                    spacing: 2 * view.k
+                    Text {
+                        text: L.t("EQUALIZER")
+                        color: view.pal.ink
+                        font.family: view.pal.mono
+                        font.pixelSize: 10 * view.k
+                        font.bold: true
+                        font.letterSpacing: 0.8 * view.k
+                    }
+                    Text {
+                        text: Shell.Equalizer.on ? L.t(Shell.Equalizer.preset) : L.t("Off")
+                        color: view.pal.inkMuted
+                        font.family: view.pal.text
+                        font.pixelSize: 10 * view.k
+                    }
+                }
+                Style.StyleRect {
+                    anchors { right: parent.right; verticalCenter: parent.verticalCenter }
+                    width: 28 * view.k
+                    height: 32 * view.k
+                    radius: (view.pal.radiusS + 2) * view.k
+                    color: arrowArea.pressed ? view.pal.press : (arrowArea.containsMouse || view.eqOpen ? view.pal.hover : "transparent")
+                    MiyabiIcon {
+                        anchors.centerIn: parent
+                        text: "expand_more"
+                        rotation: view.eqOpen ? 180 : 0
+                        color: arrowArea.containsMouse || view.eqOpen ? view.pal.ink : view.pal.inkMuted
+                        font.pixelSize: 18 * view.k
+                        Behavior on rotation { enabled: view.pal.animate; NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
+                    }
+                    MouseArea {
+                        id: arrowArea
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: view.eqOpen = !view.eqOpen
+                    }
                 }
             }
 

@@ -67,7 +67,7 @@ Style.StyleRect {
             font.family: root.jpFamily
             font.pixelSize: root.px(16)
         }
-        Style.MaterialIcon {
+        MiyabiIcon {
             anchors.centerIn: parent
             visible: root.icon.length > 0
             text: root.icon

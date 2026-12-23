@@ -63,7 +63,7 @@ Flickable {
                     color: page.pal.raised
                     border.width: 1
                     border.color: page.pal.lineSoft
-                    Style.MaterialIcon {
+                    MiyabiIcon {
                         anchors.centerIn: parent
                         text: card.modelData.icon
                         fill: 1
@@ -72,7 +72,7 @@ Flickable {
                     }
                 }
 
-                Style.MaterialIcon {
+                MiyabiIcon {
                     visible: card.modelData.charging || card.modelData.full
                     anchors.right: figure.left
                     anchors.rightMargin: page.px(3)

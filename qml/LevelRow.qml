@@ -69,7 +69,7 @@ Item {
             font.family: lv.pal.jp
             font.pixelSize: lv.px(15)
         }
-        Style.MaterialIcon {
+        MiyabiIcon {
             anchors.centerIn: parent
             visible: lv.icon.length > 0 && !own.visible
             text: lv.icon
@@ -121,7 +121,7 @@ Item {
         radius: lv.px(lv.pal.radiusS + 2)
         color: arrowArea.pressed ? lv.pal.press : (arrowArea.containsMouse || lv.expanded ? lv.pal.hover : "transparent")
         Behavior on color { enabled: lv.pal.animate; ColorAnimation { duration: 110 } }
-        Style.MaterialIcon {
+        MiyabiIcon {
             anchors.centerIn: parent
             text: "expand_more"
             color: arrowArea.containsMouse || lv.expanded ? lv.pal.ink : lv.pal.inkMuted

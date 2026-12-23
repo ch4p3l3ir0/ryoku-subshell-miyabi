@@ -87,7 +87,7 @@ Style.StyleRect {
                 Column {
                     anchors.centerIn: parent
                     spacing: root.px(1)
-                    Style.MaterialIcon {
+                    MiyabiIcon {
                         id: mark
                         anchors.horizontalCenter: parent.horizontalCenter
                         text: seg.m.icon

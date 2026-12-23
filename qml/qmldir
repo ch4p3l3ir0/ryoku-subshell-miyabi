@@ -28,3 +28,4 @@ QuickSession QuickSession.qml
 QuickMonitors QuickMonitors.qml
 AudioDevices AudioDevices.qml
 AppVolumes AppVolumes.qml
+MiyabiIcon MiyabiIcon.qml
