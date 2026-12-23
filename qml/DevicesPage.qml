@@ -44,7 +44,9 @@ Flickable {
             Style.StyleRect {
                 id: card
                 required property var modelData
-                readonly property color tone: modelData.low ? page.pal.urgent : page.pal.ink
+                // Asleep or switched off: a faded outline under a moon, and the last known level.
+                readonly property bool resting: modelData.asleep && !modelData.absent
+                readonly property color tone: modelData.low ? page.pal.urgent : resting ? page.pal.inkMuted : page.pal.ink
                 width: list.width
                 height: page.px(page.rowH)
                 radius: page.px(page.pal.radiusM)
@@ -66,9 +68,25 @@ Flickable {
                     MiyabiIcon {
                         anchors.centerIn: parent
                         text: card.modelData.icon
-                        fill: 1
+                        fill: card.resting ? 0 : 1
                         color: card.tone
+                        opacity: card.resting ? 0.6 : 1
                         font.pixelSize: page.px(21)
+                    }
+                    Rectangle {
+                        visible: card.resting
+                        anchors { right: parent.right; top: parent.top; margins: -page.px(5) }
+                        width: page.px(17); height: width; radius: width / 2
+                        color: page.pal.raised
+                        border.width: 1
+                        border.color: page.pal.lineSoft
+                        MiyabiIcon {
+                            anchors.centerIn: parent
+                            text: "bedtime"
+                            fill: 1
+                            color: page.pal.seal
+                            font.pixelSize: page.px(11)
+                        }
                     }
                 }
 
@@ -121,7 +139,7 @@ Flickable {
                     // the time left once it is known, else how it is connected
                     readonly property string tail: card.modelData.hoursLeft !== null
                         ? "~" + Math.max(1, Math.round(card.modelData.hoursLeft)) + " " + L.t("h left") : card.modelData.via
-                    text: (card.modelData.state + (tail ? " · " + tail : "")).toUpperCase()
+                    text: [card.modelData.state, tail].filter(t => t).join(" · ").toUpperCase()
                 }
 
                 Rectangle {
@@ -138,6 +156,7 @@ Flickable {
                         height: parent.height
                         radius: height / 2
                         color: card.modelData.low ? page.pal.urgent : page.pal.seal
+                        opacity: card.resting ? 0.45 : 1
                         Behavior on width { enabled: page.pal.animate; NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
                     }
                 }

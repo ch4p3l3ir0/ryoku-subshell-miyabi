@@ -36,7 +36,7 @@ var PT = {
 "LOCK": "BLOQUEAR", "SLEEP": "SUSPENDER", "LOG OUT": "SAIR", "RESTART": "REINICIAR", "POWER OFF": "DESLIGAR", "HOLD": "SEGURE",
 // devices
 "No wireless device found.": "Nenhum dispositivo sem fio encontrado.", "Fully charged": "Carga completa", "Charging": "Carregando",
-"No reading": "Sem leitura", "Wireless device": "Dispositivo sem fio", "Asleep, last known level": "Dormindo, último nível", "Low battery": "Bateria fraca", "On battery": "Na bateria",
+"No reading": "Sem leitura", "Wireless device": "Dispositivo sem fio", "Low battery": "Bateria fraca", "On battery": "Na bateria",
 "2.4 GHz receiver": "Receptor 2.4 GHz", "USB cable": "Cabo USB", "h left": "h restantes", "High": "Alta", "Medium": "Média", "Low": "Baixa",
 // weather
 "Fetching the weather…": "Buscando o clima…", "FEELS": "SENSAÇÃO", "HUMIDITY": "UMIDADE", "Cloudy": "Nublado", "Clear sky": "Céu limpo", "Clear": "Céu limpo", "Thunder": "Trovoada", "now": "agora", "Fog": "Neblina",

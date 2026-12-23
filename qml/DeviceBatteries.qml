@@ -56,7 +56,8 @@ Item {
                 hoursLeft: d.charging || d.full ? null
                     : d.hoursLeft !== undefined ? d.hoursLeft : Estimate.hoursLeft(hub.history, d.key, d.percent),
                 state: absent ? L.t("No reading") : d.full ? L.t("Fully charged") : d.charging ? L.t("Charging")
-                    : d.asleep ? L.t("Asleep, last known level") : low ? L.t("Low battery") : L.t("On battery")
+                    // asleep is told by the icon (DevicesPage.qml)
+                    : low ? L.t("Low battery") : d.asleep ? "" : L.t("On battery")
             };
         });
     }
