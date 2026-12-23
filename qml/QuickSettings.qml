@@ -4,6 +4,7 @@ import shell.barkit as Style
 import QtQuick
 import Quickshell
 import shell.services as Shell
+import "Lang.js" as L
 
 /*
  * The quick settings menu: everyday desktop controls in one small sheet.
@@ -87,8 +88,8 @@ Item {
             pal: root.pal
             k: root.k
             icon: "tune"
-            title: "Quick settings"
-            eyebrow: "MIYABI · EVERYDAY CONTROLS"
+            title: L.t("Quick settings")
+            eyebrow: L.t("MIYABI · EVERYDAY CONTROLS")
             closable: false
         }
 
@@ -123,7 +124,7 @@ Item {
                     glyphIsButton: true
                     level: root.volume ? root.volume.level : 0
                     urgent: root.volume ? !!root.volume.muted : false
-                    readout: root.volume ? (root.volume.muted ? "MUTE" : root.volume.percent + "%") : ""
+                    readout: root.volume ? (root.volume.muted ? L.t("MUTE") : root.volume.percent + "%") : ""
                     onMoved: (v) => root.volumeSet(v)
                     onGlyphClicked: root.volumeMute()
                     expandable: true
@@ -145,7 +146,7 @@ Item {
                     glyphIsButton: true
                     level: root.source ? Math.max(0, Math.min(1, root.source.audio.volume)) : 0
                     urgent: off
-                    readout: off ? "MUTE" : Math.round(level * 100) + "%"
+                    readout: off ? L.t("MUTE") : Math.round(level * 100) + "%"
                     onMoved: (v) => Shell.Audio.setNodeVolume(root.source, v)
                     onGlyphClicked: root.micToggle()
                     expandable: true
@@ -196,7 +197,7 @@ Item {
                 width: tiles.cell
                 icon: "wifi"
                 label: "WI-FI"
-                detail: root.wifi ? (root.wifi.on ? (root.wifi.name || "On") : "Off") : ""
+                detail: root.wifi ? (root.wifi.on ? (root.wifi.name || L.t("On")) : L.t("Off")) : ""
                 selected: root.wifi ? root.wifi.on : false
                 onActivated: root.wifiToggle()
             }
@@ -207,7 +208,7 @@ Item {
                 width: tiles.cell
                 icon: "bluetooth"
                 label: "BLUETOOTH"
-                detail: root.bluetooth ? (root.bluetooth.on ? (root.bluetooth.name || "On") : "Off") : ""
+                detail: root.bluetooth ? (root.bluetooth.on ? (root.bluetooth.name || L.t("On")) : L.t("Off")) : ""
                 selected: root.bluetooth ? root.bluetooth.on : false
                 onActivated: root.bluetoothToggle()
             }
@@ -217,8 +218,8 @@ Item {
                 uiScale: root.k
                 width: tiles.cell
                 icon: root.mic && root.mic.muted ? "mic_off" : "mic"
-                label: "MICROPHONE"
-                detail: root.mic ? (root.mic.muted ? "Muted" : "Live") : ""
+                label: L.t("MICROPHONE")
+                detail: root.mic ? (root.mic.muted ? L.t("Muted") : L.t("Live")) : ""
                 selected: root.mic ? !root.mic.muted : false
                 onActivated: root.micToggle()
             }
@@ -228,8 +229,8 @@ Item {
                 uiScale: root.k
                 width: tiles.cell
                 icon: "coffee"
-                label: "STAY AWAKE"
-                detail: root.keepAwake ? "On" : "Off"
+                label: L.t("STAY AWAKE")
+                detail: root.keepAwake ? L.t("On") : L.t("Off")
                 selected: root.keepAwake
                 onActivated: root.awakeToggle()
             }
@@ -239,8 +240,8 @@ Item {
                 uiScale: root.k
                 width: tiles.cell
                 icon: "nightlight"
-                label: "NIGHT LIGHT"
-                detail: Shell.Toggles.nightOn ? "On" : "Off"
+                label: L.t("NIGHT LIGHT")
+                detail: Shell.Toggles.nightOn ? L.t("On") : L.t("Off")
                 selected: Shell.Toggles.nightOn
                 onActivated: Shell.Toggles.toggleNight()
             }
@@ -250,8 +251,8 @@ Item {
                 uiScale: root.k
                 width: tiles.cell
                 icon: Shell.Toggles.dnd ? "notifications_off" : "notifications"
-                label: "SILENCE"
-                detail: Shell.Toggles.dnd ? "On" : "Off"
+                label: L.t("SILENCE")
+                detail: Shell.Toggles.dnd ? L.t("On") : L.t("Off")
                 selected: Shell.Toggles.dnd
                 onActivated: Shell.Toggles.toggleDnd()
             }
@@ -261,8 +262,8 @@ Item {
                 uiScale: root.k
                 width: tiles.cell
                 icon: "sports_esports"
-                label: "GAME MODE"
-                detail: Shell.Toggles.gameMode ? "On" : "Off"
+                label: L.t("GAME MODE")
+                detail: Shell.Toggles.gameMode ? L.t("On") : L.t("Off")
                 selected: Shell.Toggles.gameMode
                 onActivated: Shell.Toggles.toggleGame()
             }
@@ -272,7 +273,7 @@ Item {
                 uiScale: root.k
                 width: tiles.cell
                 icon: "settings"
-                label: "SETTINGS"
+                label: L.t("SETTINGS")
                 detail: "Ryoku"
                 onActivated: { Quickshell.execDetached(["ryoku-shell", "settings"]); root.sessionUsed(); }
             }
@@ -294,7 +295,7 @@ Item {
         Text {
             visible: !root.anySlider && !root.anyTile && !root.wants("vitals") && !root.wants("power") && !root.wants("session")
             width: parent.width
-            text: "Nothing to show. Turn controls on under Quick settings in Miyabi's hub."
+            text: L.t("Nothing to show. Turn controls on under Quick settings in Miyabi's hub.")
             color: root.pal.inkMuted
             font.family: root.pal.text
             font.pixelSize: root.px(12)

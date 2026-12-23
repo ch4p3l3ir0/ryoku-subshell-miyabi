@@ -1,5 +1,6 @@
 import shell.barkit as Style
 import QtQuick
+import "Lang.js" as L
 
 // One workspace in the Spaces overview: its mark, its name and its window count.
 Style.StyleRect {
@@ -45,7 +46,7 @@ Style.StyleRect {
         }
         Text {
             anchors.horizontalCenter: parent.horizontalCenter
-            text: root.count === 0 ? "empty" : (root.count === 1 ? "1 window" : root.count + " windows")
+            text: root.count === 0 ? L.t("empty") : (root.count === 1 ? L.t("1 window") : root.count + " " + L.t("windows"))
             color: root.pal.inkMuted
             font.family: root.pal.text
             font.pixelSize: root.px(9)

@@ -5,6 +5,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Widgets
 import "TrayMenuGroup.js" as Group
+import "Lang.js" as L
 
 /*
  * The right-click menu of an app tray icon, drawn in Miyabi's own vocabulary
@@ -131,7 +132,7 @@ PopupWindow {
                     anchors.right: parent.right
                     anchors.rightMargin: win.px(10)
                     anchors.verticalCenter: parent.verticalCenter
-                    text: win.currentTitle.length > 0 ? win.currentTitle : "Back"
+                    text: win.currentTitle.length > 0 ? win.currentTitle : L.t("Back")
                     color: win.pal.inkMuted
                     font.family: win.pal.mono
                     font.pixelSize: win.px(10)

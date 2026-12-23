@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 
 import shell.barkit as Style
 import QtQuick
+import "Lang.js" as L
 
 // The Devices sheet 電: one raised card per wireless device, with its icon,
 // name, state, level and a hairline fill. Data comes from BatteryHub.qml.
@@ -31,7 +32,7 @@ Flickable {
         Text {
             visible: page.devices.length === 0
             width: parent.width
-            text: "No wireless device found."
+            text: L.t("No wireless device found.")
             color: page.pal.inkMuted
             font.family: page.pal.text
             font.pixelSize: page.px(12)

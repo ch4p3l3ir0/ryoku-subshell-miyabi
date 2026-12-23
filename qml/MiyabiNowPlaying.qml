@@ -3,6 +3,7 @@ pragma ComponentBehavior: Bound
 import shell.barkit as Style
 import QtQuick
 import shell.services as Shell
+import "Lang.js" as L
 
 Flickable {
     // Ocho marcas por letra, la primera vale menos; la trama no sigue el alfabeto.
@@ -12,7 +13,7 @@ Flickable {
     required property var pal
     required property real k
     property var player: null
-    property string trackTitle: "Nothing playing"
+    property string trackTitle: L.t("Nothing playing")
     property string trackArtist: ""
 
     signal mediaAction(string action)
@@ -97,7 +98,7 @@ Flickable {
                     width: parent.width
                     pal: view.pal
                     k: view.k
-                    text: view.player && view.player.isPlaying ? "NOW PLAYING / 再生" : "MEDIA / 待機"
+                    text: view.player && view.player.isPlaying ? L.t("NOW PLAYING") : L.t("MEDIA")
                 }
                 Text {
                     width: parent.width
@@ -110,7 +111,7 @@ Flickable {
                 }
                 Text {
                     width: parent.width
-                    text: view.player ? view.trackArtist : "No media player available"
+                    text: view.player ? view.trackArtist : L.t("No media player available")
                     color: view.pal.inkMuted
                     font.family: view.pal.text
                     font.pixelSize: 12 * view.k
@@ -172,7 +173,7 @@ Flickable {
                 width: parent.width
                 Text {
                     id: elapsed
-                    text: view.lengthSec > 0 ? view.timeLabel(view.progress * view.lengthSec) : "LIVE / UNKNOWN"
+                    text: view.lengthSec > 0 ? view.timeLabel(view.progress * view.lengthSec) : L.t("LIVE / UNKNOWN")
                     color: view.pal.inkMuted
                     font.family: view.pal.mono
                     font.pixelSize: 10 * view.k
@@ -180,7 +181,7 @@ Flickable {
                 Item { width: Math.max(0, parent.width - elapsed.implicitWidth - duration.implicitWidth); height: 1 }
                 Text {
                     id: duration
-                    text: view.lengthSec > 0 ? view.timeLabel(view.lengthSec) : "NO SEEK"
+                    text: view.lengthSec > 0 ? view.timeLabel(view.lengthSec) : L.t("NO SEEK")
                     color: view.pal.inkMuted
                     font.family: view.pal.mono
                     font.pixelSize: 10 * view.k
@@ -195,19 +196,19 @@ Flickable {
                 anchors.centerIn: parent
                 spacing: 10 * view.k
                 ActionButton {
-                    pal: view.pal; k: view.k; glyph: "◀"; text: "PREV"
+                    pal: view.pal; k: view.k; glyph: "◀"; text: L.t("PREV")
                     disabled: !view.player || !view.player.canGoPrevious
                     onActivated: view.mediaAction("previous")
                 }
                 ActionButton {
                     pal: view.pal; k: view.k; primary: true
                     glyph: view.player && view.player.isPlaying ? "Ⅱ" : "▶"
-                    text: view.player && view.player.isPlaying ? "PAUSE" : "PLAY"
+                    text: view.player && view.player.isPlaying ? L.t("PAUSE") : L.t("PLAY")
                     disabled: !view.player || !view.player.canTogglePlaying
                     onActivated: view.mediaAction("playPause")
                 }
                 ActionButton {
-                    pal: view.pal; k: view.k; glyph: "▶"; text: "NEXT"
+                    pal: view.pal; k: view.k; glyph: "▶"; text: L.t("NEXT")
                     disabled: !view.player || !view.player.canGoNext
                     onActivated: view.mediaAction("next")
                 }
@@ -223,7 +224,7 @@ Flickable {
             Text {
                 id: eqLabel
                 anchors.verticalCenter: parent.verticalCenter
-                text: "EQUALIZER / 音質"
+                text: L.t("EQUALIZER")
                 color: view.pal.ink
                 font.family: view.pal.mono
                 font.pixelSize: 12 * view.k
@@ -240,7 +241,7 @@ Flickable {
                 border.color: Shell.Equalizer.on ? view.pal.seal : view.pal.lineSoft
                 Text {
                     anchors.centerIn: parent
-                    text: Shell.Equalizer.on ? "ON" : "OFF"
+                    text: Shell.Equalizer.on ? L.t("ON") : L.t("OFF")
                     color: Shell.Equalizer.on ? view.pal.onSeal : view.pal.inkMuted
                     font.family: view.pal.mono
                     font.pixelSize: 11 * view.k

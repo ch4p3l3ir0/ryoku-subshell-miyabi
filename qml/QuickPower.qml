@@ -1,6 +1,7 @@
 import shell.barkit as Style
 import QtQuick
 import shell.services as Shell
+import "Lang.js" as L
 
 // Power mode: one track with a marker that slides to the chosen mode and takes
 // its colour, so a change is seen as well as made.
@@ -11,9 +12,9 @@ Style.StyleRect {
     property real k: 1
     readonly property bool available: Shell.PowerProfiles.profiles.length > 1
     readonly property var modes: [
-        { id: "power-saver", icon: "eco", label: "Saver", note: "Quiet and cool", tint: "#8fc79a" },
-        { id: "balanced", icon: "balance", label: "Balanced", note: "Everyday use", tint: String(pal.seal) },
-        { id: "performance", icon: "bolt", label: "Performance", note: "Full speed", tint: "#f0a35e" }
+        { id: "power-saver", icon: "eco", label: L.t("Saver"), note: L.t("Quiet and cool"), tint: "#8fc79a" },
+        { id: "balanced", icon: "balance", label: L.t("Balanced"), note: L.t("Everyday use"), tint: String(pal.seal) },
+        { id: "performance", icon: "bolt", label: L.t("Performance"), note: L.t("Full speed"), tint: "#f0a35e" }
     ].filter(m => Shell.PowerProfiles.profiles.includes(m.id))
 
     // The marker moves on the click; the service's answer then confirms it (or
@@ -38,7 +39,7 @@ Style.StyleRect {
         id: title
         anchors { left: parent.left; top: parent.top; margins: root.px(10) }
         pal: root.pal; k: root.k
-        text: "POWER MODE"
+        text: L.t("POWER MODE")
     }
     Text {
         anchors { right: parent.right; rightMargin: root.px(10); baseline: title.baseline }

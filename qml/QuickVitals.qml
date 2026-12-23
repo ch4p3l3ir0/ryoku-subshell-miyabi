@@ -1,6 +1,7 @@
 import shell.barkit as Style
 import QtQuick
 import shell.services as Shell
+import "Lang.js" as L
 
 // The computer at a glance: plain figures, no graphs. Ryoku's monitors only
 // sample while something on screen owns them, hence `live`.
@@ -28,7 +29,7 @@ Style.StyleRect {
         if (S.hasTemp) out.push({ label: "TEMP", value: Math.round(S.tempC) + "°", hot: S.tempC >= 85 });
         if (F.diskTotalGiB > 0) {
             const used = F.diskUsedGiB / F.diskTotalGiB;
-            out.push({ label: "DISK", value: Math.round(used * 100) + "%", hot: used >= 0.9 });
+            out.push({ label: L.t("DISK"), value: Math.round(used * 100) + "%", hot: used >= 0.9 });
         }
         return out;
     }

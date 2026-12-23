@@ -1,6 +1,7 @@
 import shell.barkit as Style
 import QtQuick
 import shell.services as Shell
+import "Lang.js" as L
 
 // Session buttons. Lock and sleep lose nothing, so one click does them; log
 // out, restart and power off close everything and must be held until filled.
@@ -18,11 +19,11 @@ Row {
 
     Repeater {
         model: [
-            { action: "lock", icon: "lock", label: "LOCK", hold: false },
-            { action: "suspend", icon: "dark_mode", label: "SLEEP", hold: false },
-            { action: "logout", icon: "logout", label: "LOG OUT", hold: true },
-            { action: "reboot", icon: "restart_alt", label: "RESTART", hold: true },
-            { action: "shutdown", icon: "power_settings_new", label: "OFF", hold: true }
+            { action: "lock", icon: "lock", label: L.t("LOCK"), hold: false },
+            { action: "suspend", icon: "dark_mode", label: L.t("SLEEP"), hold: false },
+            { action: "logout", icon: "logout", label: L.t("LOG OUT"), hold: true },
+            { action: "reboot", icon: "restart_alt", label: L.t("RESTART"), hold: true },
+            { action: "shutdown", icon: "power_settings_new", label: L.t("POWER OFF"), hold: true }
         ]
         Style.StyleRect {
             id: btn
@@ -66,7 +67,7 @@ Row {
                 }
                 Text {
                     anchors.horizontalCenter: parent.horizontalCenter
-                    text: btn.held > 0 ? "HOLD" : btn.modelData.label
+                    text: btn.held > 0 ? L.t("HOLD") : btn.modelData.label
                     color: btn.held > 0 ? root.pal.ink : root.pal.inkMuted
                     font.family: root.pal.mono; font.pixelSize: root.px(8); font.bold: true
                 }

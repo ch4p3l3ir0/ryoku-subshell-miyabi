@@ -16,6 +16,7 @@ import "../../../MiyabiData.js" as HD
 import "../../../MiyabiSchema.js" as Schema
 import "../../../Calendar.js" as Cal
 import "../../.."
+import "../../../Lang.js" as L
 
 /*
  * Miyabi (a Ryoku bar style inspired by the original Ma layout)
@@ -157,7 +158,7 @@ Item {
     }
 
     readonly property string mediaTitle: activePlayer
-        ? String(activePlayer.trackTitle || activePlayer.identity || "Now playing") : "Nothing playing"
+        ? String(activePlayer.trackTitle || activePlayer.identity || L.t("Now playing")) : L.t("Nothing playing")
     readonly property string mediaArtist: {
         if (!activePlayer) return "MPRIS · idle";
         const a = activePlayer.trackArtists;
@@ -193,7 +194,7 @@ Item {
             out.push({
                 // The same identity the tilt uses, so a stamp keeps its place while others come and go.
                 key: String(n.id !== undefined ? n.id : "i" + i) + "|" + app,
-                app: app.length ? app : "System",
+                app: app.length ? app : L.t("System"),
                 summary: String(n.summary || ""),
                 urgent: n.urgency === 2,
                 glyph: HD.stampGlyph(app),
@@ -206,8 +207,8 @@ Item {
     // ------------------------------------------------------------ indicators
     readonly property var indicatorList: {
         const all = [
-            { key: "record", glyph: "写", title: "Recording", on: root.recording, red: true },
-            { key: "awake", glyph: "目", title: "Stay awake", on: root.keepAwake, red: false }
+            { key: "record", glyph: "写", title: L.t("Recording"), on: root.recording, red: true },
+            { key: "awake", glyph: "目", title: L.t("Stay awake"), on: root.keepAwake, red: false }
         ];
         return hp.allIndicators ? all : all.filter(function(i) { return i.on; });
     }
@@ -216,8 +217,8 @@ Item {
     readonly property var focusedWindow: Wm.focusedWindow
     readonly property string focusedTitle: {
         const w = root.focusedWindow;
-        if (!w) return "No active window";
-        return String(w.title || w.appId || w.class || w.app_id || "Untitled window");
+        if (!w) return L.t("No active window");
+        return String(w.title || w.appId || w.class || w.app_id || L.t("Untitled window"));
     }
     readonly property string focusedClass: {
         const w = root.focusedWindow;
@@ -672,11 +673,11 @@ Item {
     }
 
     function stateLabel() {
-        if (!root.hasBattery) return "Desktop · AC power";
-        if (root.charging) return "Charging · " + root.batteryPercent + "%";
-        if (root.battery.state === UPowerDeviceState.FullyCharged) return "Fully charged · " + root.batteryPercent + "%";
-        if (root.battery.state === UPowerDeviceState.Discharging) return "Discharging · " + root.batteryPercent + "%";
-        return "Battery state · " + root.batteryPercent + "%";
+        if (!root.hasBattery) return L.t("AC POWER");
+        if (root.charging) return L.t("Charging") + " · " + root.batteryPercent + "%";
+        if (root.battery.state === UPowerDeviceState.FullyCharged) return L.t("Fully charged") + " · " + root.batteryPercent + "%";
+        if (root.battery.state === UPowerDeviceState.Discharging) return L.t("On battery") + " · " + root.batteryPercent + "%";
+        return L.t("Battery") + " · " + root.batteryPercent + "%";
     }
 
     // Hide against the focused window's actual toplevel state, and also cover
@@ -885,9 +886,9 @@ Item {
                 const f = this.text.replace(/\n+$/, "").split("\t");
                 if (f[0] === "wifi") {
                     const sig = Number(f[2]);
-                    root.netInfo = { kind: "wifi", name: f[1] || "Wi-Fi", bars: HD.bars(sig), off: false, needsYou: false };
+                    root.netInfo = { kind: "wifi", name: f[1] || L.t("Wi-Fi"), bars: HD.bars(sig), off: false, needsYou: false };
                 } else if (f[0] === "ethernet") {
-                    root.netInfo = { kind: "ethernet", name: "Wired", bars: 4, off: false, needsYou: false };
+                    root.netInfo = { kind: "ethernet", name: L.t("Wired"), bars: 4, off: false, needsYou: false };
                 } else {
                     root.netInfo = { kind: "disconnected", name: "Offline", bars: 0, off: true, needsYou: true };
                 }
@@ -918,7 +919,7 @@ Item {
                 const f = t.split("\t");
                 const on = f[0].trim().toLowerCase() === "yes";
                 const dev = (f[1] || "").trim();
-                root.btInfo = { enabled: on, name: !on ? "Off" : (dev.length ? dev : "On"), connected: dev.length ? 1 : 0 };
+                root.btInfo = { enabled: on, name: !on ? L.t("Off") : (dev.length ? dev : L.t("On")), connected: dev.length ? 1 : 0 };
             }
         }
     }
@@ -1067,26 +1068,26 @@ Item {
                         readonly property real stripBottom: stripY + surfaceHeight
                         readonly property real stripRight: stripX + surfaceWidth
                         readonly property var sheetMeta: ({
-                            menu: { glyph: "雅", title: "Miyabi", sub: "SHELL MENU", h: 214 },
-                            sound: { glyph: "音", title: "Sound", sub: "OUTPUT", h: 270 },
-                            network: { glyph: "網", title: "Network", sub: "CONNECTION", h: 240 },
-                            power: { glyph: "電", title: "Power", sub: "BATTERY", h: 268 },
+                            menu: { glyph: "雅", title: "Miyabi", sub: L.t("SHELL MENU"), h: 214 },
+                            sound: { glyph: "音", title: L.t("Sound"), sub: L.t("OUTPUT"), h: 270 },
+                            network: { glyph: "網", title: L.t("Network"), sub: L.t("CONNECTION"), h: 240 },
+                            power: { glyph: "電", title: L.t("Power"), sub: L.t("BATTERY"), h: 268 },
                             // header, paddings and up to six device cards (DevicesPage.qml)
-                            devices: { glyph: "電", title: "Devices", sub: "WIRELESS BATTERY",
+                            devices: { glyph: "電", title: L.t("Devices"), sub: L.t("WIRELESS BATTERY"),
                                 h: 80 + Math.max(1, Math.min(6, batteryHub.devices.length)) * 66 },
                             weather: { glyph: "天",
-                                title: Shell.Weather.city || "Weather", sub: "WEATHER", h: 360 },
-                            media: { glyph: "楽", title: "Now playing", sub: "MEDIA / EQ", h: 580 },
-                            time: { glyph: "暦", title: "Calendar", sub: "DATE AND TIME", h: 336 },
-                            notices: { glyph: "報", title: "Notifications", sub: "INBOX", h: 330 },
-                            overview: { glyph: "間", title: "Spaces", sub: "WORKSPACES", h: 270 }
+                                title: Shell.Weather.city || L.t("Weather"), sub: L.t("WEATHER"), h: 360 },
+                            media: { glyph: "楽", title: L.t("Now playing"), sub: L.t("MEDIA / EQ"), h: 580 },
+                            time: { glyph: "暦", title: L.t("Calendar"), sub: L.t("DATE AND TIME"), h: 336 },
+                            notices: { glyph: "報", title: L.t("Notifications"), sub: L.t("INBOX"), h: 330 },
+                            overview: { glyph: "間", title: L.t("Spaces"), sub: L.t("WORKSPACES"), h: 270 }
                         })
                         readonly property var pluginEntry: root.pluginEntry(root.pluginPanelId)
                         readonly property var pluginManifest: pluginEntry ? pluginEntry.manifest : null
                         readonly property var meta: sheetKey === "plugin" ? ({
                             glyph: "拡",
                             title: pluginManifest && pluginManifest.name ? String(pluginManifest.name) : root.pluginPanelId,
-                            sub: "RYOKU PLUGIN",
+                            sub: L.t("RYOKU PLUGIN"),
                             h: 360
                         }) : (sheetMeta[sheetKey] || sheetMeta.menu)
                         // Sound, Network, Weather and Notifications are as tall as their content (header, gap and the frame's
@@ -1519,7 +1520,7 @@ Item {
                                 Text {
                                     anchors.centerIn: parent
                                     visible: !pluginContent.item
-                                    text: "PLUGIN VIEW UNAVAILABLE"
+                                    text: L.t("PLUGIN VIEW UNAVAILABLE")
                                     color: hp.inkFaint
                                     font.family: hp.mono
                                     font.pixelSize: 10 * panel.uiScale
@@ -1549,12 +1550,12 @@ Item {
                                 columns: 3
                                 spacing: 8 * panel.uiScale
                                 property var entries: [
-                                    { key: "sound", glyph: "音", label: "SOUND", detail: "Volume, mute" },
-                                    { key: "network", glyph: "網", label: "NETWORK", detail: "Connection" },
-                                    { key: "power", glyph: "電", label: "POWER", detail: "Battery" },
-                                    { key: "media", glyph: "楽", label: "MEDIA", detail: "Playback" },
-                                    { key: "time", glyph: "暦", label: "CALENDAR", detail: "Date and time" },
-                                    { key: "overview", glyph: "間", label: "SPACES", detail: "Workspaces" }
+                                    { key: "sound", glyph: "音", label: L.t("SOUND"), detail: L.t("Volume, mute") },
+                                    { key: "network", glyph: "網", label: L.t("NETWORK"), detail: L.t("Connection") },
+                                    { key: "power", glyph: "電", label: L.t("POWER"), detail: L.t("Battery") },
+                                    { key: "media", glyph: "楽", label: L.t("MEDIA"), detail: L.t("Playback") },
+                                    { key: "time", glyph: "暦", label: L.t("CALENDAR"), detail: L.t("Date and time") },
+                                    { key: "overview", glyph: "間", label: L.t("SPACES"), detail: L.t("Workspaces") }
                                 ]
                                 Repeater {
                                     model: parent.entries
@@ -1584,9 +1585,9 @@ Item {
                                     Column {
                                         width: parent.width - muteBtn.width
                                         spacing: 2 * panel.uiScale
-                                        Eyebrow { width: parent.width; pal: hp; k: panel.uiScale; text: (root.muted ? "MUTED · " : "") + (soundDevices.nameOf(root.sink) || "OUTPUT").toUpperCase() }
+                                        Eyebrow { width: parent.width; pal: hp; k: panel.uiScale; text: (root.muted ? L.t("MUTED") + " · " : "") + (soundDevices.nameOf(root.sink) || L.t("OUTPUT")).toUpperCase() }
                                         Text {
-                                            text: root.muted ? "Muted" : Math.round(root.volume * 100) + "%"
+                                            text: root.muted ? L.t("Muted") : Math.round(root.volume * 100) + "%"
                                             color: root.muted ? hp.urgent : hp.ink
                                             font.family: hp.display
                                             font.pixelSize: 38 * panel.uiScale
@@ -1599,7 +1600,7 @@ Item {
                                         k: panel.uiScale
                                         primary: root.muted
                                         icon: root.muted ? "volume_up" : "volume_off"
-                                        text: root.muted ? "UNMUTE" : "MUTE"
+                                        text: root.muted ? L.t("UNMUTE") : L.t("MUTE")
                                         onActivated: root.toggleMute()
                                     }
                                 }
@@ -1621,7 +1622,7 @@ Item {
                                         glyphIsButton: true
                                         level: root.volume
                                         urgent: root.muted
-                                        readout: root.muted ? "MUTE" : Math.round(root.volume * 100) + "%"
+                                        readout: root.muted ? L.t("MUTE") : Math.round(root.volume * 100) + "%"
                                         onMoved: (v) => root.setVolume(v)
                                         onGlyphClicked: root.toggleMute()
                                         expandable: true
@@ -1662,16 +1663,16 @@ Item {
                                     Column {
                                         anchors { left: netDot.right; right: parent.right; leftMargin: 14 * panel.uiScale; rightMargin: 16 * panel.uiScale; verticalCenter: parent.verticalCenter }
                                         spacing: 3 * panel.uiScale
-                                        Eyebrow { width: parent.width; pal: hp; k: panel.uiScale; text: "ACTIVE CONNECTION" }
-                                        Text { width: parent.width; text: root.activeConnection; color: hp.ink; font.family: hp.display; font.pixelSize: 22 * panel.uiScale; elide: Text.ElideRight }
-                                        Text { width: parent.width; text: root.activeConnection === "Offline" ? "No active connection." : "Connected via NetworkManager."; color: hp.inkMuted; font.family: hp.text; font.pixelSize: 11 * panel.uiScale; elide: Text.ElideRight }
+                                        Eyebrow { width: parent.width; pal: hp; k: panel.uiScale; text: L.t("ACTIVE CONNECTION") }
+                                        Text { width: parent.width; text: L.t(root.activeConnection); color: hp.ink; font.family: hp.display; font.pixelSize: 22 * panel.uiScale; elide: Text.ElideRight }
+                                        Text { width: parent.width; text: root.activeConnection === "Offline" ? L.t("No active connection.") : L.t("Connected via NetworkManager."); color: hp.inkMuted; font.family: hp.text; font.pixelSize: 11 * panel.uiScale; elide: Text.ElideRight }
                                     }
                                 }
                                 ActionButton {
                                     pal: hp
                                     k: panel.uiScale
                                     icon: "refresh"
-                                    text: "REFRESH"
+                                    text: L.t("REFRESH")
                                     onActivated: { if (!netProbe.running) netProbe.running = true; }
                                 }
                             }
@@ -1682,9 +1683,9 @@ Item {
                             Column {
                                 width: pageLoader.width
                                 spacing: 12 * panel.uiScale
-                                Eyebrow { width: parent.width; pal: hp; k: panel.uiScale; text: root.hasBattery ? (root.charging ? "充 · CHARGING" : "電 · BATTERY") : "AC POWER" }
+                                Eyebrow { width: parent.width; pal: hp; k: panel.uiScale; text: root.hasBattery ? (root.charging ? L.t("CHARGING") : L.t("BATTERY")) : L.t("AC POWER") }
                                 Text {
-                                    text: root.hasBattery ? root.batteryPercent + "%" : "No battery"
+                                    text: root.hasBattery ? root.batteryPercent + "%" : L.t("No battery")
                                     color: root.hasBattery && root.batteryPercent <= 20 && !root.charging ? hp.urgent : hp.ink
                                     font.family: hp.display
                                     font.pixelSize: 40 * panel.uiScale
@@ -1739,12 +1740,12 @@ Item {
                                     id: today
                                     width: 140 * panel.uiScale
                                     spacing: 2 * panel.uiScale
-                                    Eyebrow { width: parent.width; pal: hp; k: panel.uiScale; text: Qt.formatDate(root.now, "dddd").toUpperCase() }
+                                    Eyebrow { width: parent.width; pal: hp; k: panel.uiScale; text: root.now.toLocaleDateString(Qt.locale(), "dddd").toUpperCase() }
                                     Text { text: Qt.formatDate(root.now, "dd"); color: hp.ink; font.family: hp.display; font.pixelSize: 58 * panel.uiScale }
-                                    Text { text: Qt.formatDate(root.now, "MMMM yyyy"); color: hp.ink; font.family: hp.text; font.pixelSize: 13 * panel.uiScale }
+                                    Text { text: root.now.toLocaleDateString(Qt.locale(), "MMMM yyyy"); color: hp.ink; font.family: hp.text; font.pixelSize: 13 * panel.uiScale }
                                     Item { width: 1; height: 10 * panel.uiScale }
                                     Text { text: Qt.formatDateTime(root.now, hp.hours === "24h" ? "HH:mm:ss" : "h:mm:ss AP"); color: hp.ink; font.family: hp.mono; font.pixelSize: 17 * panel.uiScale }
-                                    Eyebrow { width: parent.width; pal: hp; k: panel.uiScale; text: "LOCAL TIME" }
+                                    Eyebrow { width: parent.width; pal: hp; k: panel.uiScale; text: L.t("LOCAL TIME") }
                                 }
 
                                 Rectangle {
@@ -1856,7 +1857,7 @@ Item {
                                         anchors { left: parent.left; right: clearBtn.left; verticalCenter: parent.verticalCenter }
                                         pal: hp
                                         k: panel.uiScale
-                                        text: root.notifList.length > 0 ? root.notifList.length + " WAITING" : "ALL QUIET"
+                                        text: root.notifList.length > 0 ? root.notifList.length + " " + "WAITING" : L.t("ALL QUIET")
                                     }
                                     ActionButton {
                                         id: clearBtn
@@ -1866,7 +1867,7 @@ Item {
                                         k: panel.uiScale
                                         implicitHeight: 28 * panel.uiScale
                                         icon: "clear_all"
-                                        text: "CLEAR ALL"
+                                        text: L.t("CLEAR ALL")
                                         onActivated: root.clearNotifications()
                                     }
                                 }
@@ -1877,7 +1878,7 @@ Item {
                                     bottomPadding: 18 * panel.uiScale
                                     spacing: 6 * panel.uiScale
                                     Style.MaterialIcon { anchors.horizontalCenter: parent.horizontalCenter; text: "notifications"; color: hp.inkFaint; font.pixelSize: 38 * panel.uiScale }
-                                    Text { anchors.horizontalCenter: parent.horizontalCenter; text: "Nothing waiting for you"; color: hp.inkMuted; font.family: hp.text; font.pixelSize: 12 * panel.uiScale }
+                                    Text { anchors.horizontalCenter: parent.horizontalCenter; text: L.t("Nothing waiting for you"); color: hp.inkMuted; font.family: hp.text; font.pixelSize: 12 * panel.uiScale }
                                 }
                                 Flickable {
                                     visible: root.notifList.length > 0
@@ -1931,7 +1932,7 @@ Item {
                             Column {
                                 width: pageLoader.width
                                 spacing: 10 * panel.uiScale
-                                Eyebrow { width: parent.width; pal: hp; k: panel.uiScale; text: "WORKSPACES ON THIS OUTPUT" }
+                                Eyebrow { width: parent.width; pal: hp; k: panel.uiScale; text: L.t("WORKSPACES ON THIS OUTPUT") }
                                 Flow {
                                     width: parent.width
                                     spacing: 6 * panel.uiScale

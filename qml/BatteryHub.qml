@@ -2,6 +2,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import shell.services as Shell
+import "Lang.js" as L
 
 /*
  * Wireless device batteries (Miyabi), with BatteryHub (wireless-battery)
@@ -46,7 +47,7 @@ Item {
             out.push({
                 name: m[1].trim(),
                 percent: pct ? Number(pct[1]) : -1,
-                value: pct ? pct[1] : (absent ? "\u2013" : word),
+                value: pct ? pct[1] : (absent ? "\u2013" : L.t(word)),
                 full: /, fully charged/.test(m[2]),
                 charging: /, charging/.test(m[2]),
                 asleep: /, asleep/.test(m[2]) || /last known/.test(m[2]),
@@ -60,14 +61,14 @@ Item {
     readonly property var devices: parsed.map(d => {
         const extra = hub.info[d.name] || {};
         const low = d.percent >= 0 && d.percent <= hub.low && !d.charging && !d.full;
-        const state = d.full ? "Fully charged" : d.charging ? "Charging" : d.absent ? "No reading"
-            : d.asleep ? "Asleep, last known level" : low ? "Low battery" : "On battery";
+        const state = d.full ? L.t("Fully charged") : d.charging ? L.t("Charging") : d.absent ? L.t("No reading")
+            : d.asleep ? L.t("Asleep, last known level") : low ? L.t("Low battery") : L.t("On battery");
         return Object.assign({}, d, {
             // The USB chip maker's name says nothing about the headset.
             label: d.name.replace(/^C-Media Electronics Inc\.?\s+/i, ""),
             glyph: hub.glyphs[extra.kind] || "器",
             icon: hub.icons[extra.kind] || "devices_other",
-            via: extra.via || "",
+            via: L.t(extra.via || ""),
             low: low,
             state: state
         });

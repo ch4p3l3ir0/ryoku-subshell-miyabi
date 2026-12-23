@@ -4,6 +4,7 @@ import shell.barkit as Style
 import QtQuick
 import shell.services as Shell
 import "WeatherIcons.js" as Sky
+import "Lang.js" as L
 
 // The Weather sheet 天: now, the next hours and the next days, from Ryoku's own
 // weather service (place and unit are set in Ryoku Settings).
@@ -21,7 +22,7 @@ Column {
     Text {
         visible: !Shell.Weather.available
         width: parent.width
-        text: Shell.Weather.errorText || "Fetching the weather…"
+        text: Shell.Weather.errorText || L.t("Fetching the weather…")
         color: page.pal.inkMuted
         font.family: page.pal.text
         font.pixelSize: page.px(12)
@@ -44,7 +45,7 @@ Column {
             spacing: page.px(3)
             Text {
                 width: parent.width
-                text: Shell.Weather.conditionText
+                text: L.t(Shell.Weather.conditionText)
                 color: page.pal.ink
                 font.family: page.pal.text
                 font.pixelSize: page.px(14)
@@ -53,7 +54,7 @@ Column {
             }
             Eyebrow {
                 width: parent.width; pal: page.pal; k: page.k
-                text: "FEELS " + Sky.deg(Shell.Weather.feels) + " · HUMIDITY " + Shell.Weather.humidity + "%"
+                text: L.t("FEELS") + " " + Sky.deg(Shell.Weather.feels) + " · " + L.t("HUMIDITY") + " " + Shell.Weather.humidity + "%"
             }
         }
     }
@@ -104,7 +105,7 @@ Column {
             id: days
             anchors { left: parent.left; right: parent.right; leftMargin: page.px(14); rightMargin: page.px(14); verticalCenter: parent.verticalCenter }
             Repeater {
-                model: Shell.Weather.daily.slice(0, 5)
+                model: Shell.Weather.daily.slice(0, 5).map((d, i) => Object.assign({}, d, { day: i === 0 ? L.t("Today") : L.t(d.day) }))
                 Item {
                     id: day
                     required property var modelData

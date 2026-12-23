@@ -10,6 +10,7 @@ import "MiyabiData.js" as HD
 import "Title.js" as TitleJs
 import "WeatherIcons.js" as Sky
 import "MiyabiSchema.js" as Schema
+import "Lang.js" as L
 
 /*
  * Everything drawn inside one Miyabi bar strip. Pure QtQuick: plain data in,
@@ -64,13 +65,13 @@ Item {
     readonly property var readings: {
         const out = []
         if (network) out.push({ key: "network", glyph: network.kind === "wifi" ? "網" : "線",
-            value: network.off ? "OFF" : String(network.name || "ON"), brief: network.kind === "wifi" ? String(network.bars || 0) : "",
+            value: network.off ? L.t("OFF") : String(network.name || L.t("ON")), brief: network.kind === "wifi" ? String(network.bars || 0) : "",
             level: network.kind === "wifi" ? Math.max(0, Math.min(1, Number(network.bars || 0) / 4)) : -1,
             fill: network.kind === "wifi" ? Math.max(0, Math.min(1, Number(network.bars || 0) / 4)) : 0,
             bars: network.kind === "wifi" ? Number(network.bars || 0) : -1, needsYou: !!network.needsYou, link: false })
-        if (bluetooth) out.push({ key: "bluetooth", glyph: "双", value: bluetooth.enabled ? (bluetooth.connected ? "ON" : "ON") : "OFF",
+        if (bluetooth) out.push({ key: "bluetooth", glyph: "双", value: bluetooth.enabled ? (bluetooth.connected ? L.t("ON") : L.t("ON")) : L.t("OFF"),
             brief: bluetooth.connected ? "1" : "0", level: -1, fill: 0, bars: -1, needsYou: !bluetooth.enabled, link: true })
-        if (volume) out.push({ key: "volume", glyph: "音", value: volume.muted ? "MUTE" : String(volume.percent) + "%", brief: String(volume.percent),
+        if (volume) out.push({ key: "volume", glyph: "音", value: volume.muted ? L.t("MUTE") : String(volume.percent) + "%", brief: String(volume.percent),
             level: Number(volume.level), fill: Number(volume.level), bars: -1, needsYou: !!volume.needsYou, link: false })
         if (brightness) out.push({ key: "brightness", glyph: "光", value: String(brightness.percent), brief: String(brightness.percent),
             level: Number(brightness.level), fill: Number(brightness.level), bars: -1, needsYou: false, link: false })

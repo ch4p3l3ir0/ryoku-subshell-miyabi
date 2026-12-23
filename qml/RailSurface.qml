@@ -9,6 +9,7 @@ import shell.services as Shell
 import "WeatherIcons.js" as Sky
 import "MiyabiData.js" as HD
 import "MiyabiSchema.js" as Schema
+import "Lang.js" as L
 
 // Native vertical Miyabi renderer. It uses the same three-lane data as the
 // horizontal bar; left/centre/right simply become top/middle/bottom on a rail.
@@ -489,7 +490,7 @@ Item {
                     width: parent.width
                     horizontalAlignment: Text.AlignHCenter
                     elide: Text.ElideRight
-                    text: root.media ? String(root.media.title || "Media") : ""
+                    text: root.media ? String(root.media.title || L.t("Media")) : ""
                     color: root.media && root.media.playing ? root.pal.ink : root.pal.inkDim
                     font.family: root.pal.display
                     font.italic: true
@@ -536,7 +537,7 @@ Item {
         Item {
             readonly property var rows: {
                 const out = []
-                if (root.network) out.push({ key: "network", glyph: root.network.kind === "wifi" ? "網" : "線", value: root.network.off ? "×" : String(root.network.name || "ON").slice(0, 3) })
+                if (root.network) out.push({ key: "network", glyph: root.network.kind === "wifi" ? "網" : "線", value: root.network.off ? "×" : String(root.network.name || L.t("ON")).slice(0, 3) })
                 if (root.volume) out.push({ key: "volume", glyph: "音", value: root.volume.muted ? "×" : String(root.volume.percent) })
                 if (root.battery) out.push({ key: "battery", glyph: "充", value: String(root.battery.percent) })
                 if (root.brightness) out.push({ key: "brightness", glyph: "光", value: String(root.brightness.percent) })
